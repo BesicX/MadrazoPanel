@@ -6,772 +6,126 @@
     <title>MADRAZO // Database Carichi</title>
     <style>
         :root {
-            --bg: #080808;
-            --surface: #111110;
-            --surface-2: #181816;
-            --surface-3: #22211e;
-            --milk: #f7f4eb;
-            --offwhite: #e5dfd1;
-            --beige: #cfc4ad;
-            --beige-soft: rgba(207, 196, 173, 0.13);
-            --muted: #9a9386;
-            --border: rgba(229, 223, 209, 0.14);
-            --border-strong: rgba(247, 244, 235, 0.34);
-            --warn: #e6b85c;
-            --warn-soft: rgba(230, 184, 92, 0.15);
-            --danger: #e07a7a;
-            --danger-soft: rgba(224, 122, 122, 0.16);
-            --cartello-green: #58c483;
-            --cartello-green-soft: rgba(88, 196, 131, 0.14);
-            --cartello-red: #e06c6c;
-            --cartello-red-soft: rgba(224, 108, 108, 0.15);
-            --radius: 15px;
-            --ease: cubic-bezier(0.22, 1, 0.36, 1);
+            --bg: #080808; --surface: #111110; --surface-2: #181816; --surface-3: #22211e;
+            --milk: #f7f4eb; --offwhite: #e5dfd1; --beige: #cfc4ad;
+            --beige-soft: rgba(207, 196, 173, 0.13); --muted: #9a9386;
+            --border: rgba(229, 223, 209, 0.14); --border-strong: rgba(247, 244, 235, 0.34);
+            --warn: #e6b85c; --warn-soft: rgba(230, 184, 92, 0.15);
+            --danger: #e07a7a; --danger-soft: rgba(224, 122, 122, 0.16);
+            --cartello-green: #58c483; --cartello-green-soft: rgba(88, 196, 131, 0.14);
+            --cartello-red: #e06c6c; --cartello-red-soft: rgba(224, 108, 108, 0.15);
+            --radius: 15px; --ease: cubic-bezier(0.22, 1, 0.36, 1);
         }
-
-        * {
-            box-sizing: border-box;
-            caret-color: transparent;
-        }
-
-        input[type="text"],
-        input[type="number"],
-        input[type="date"],
-        select {
-            caret-color: var(--milk);
-            user-select: text;
-        }
-
-        input[type="date"] {
-            color-scheme: dark;
-        }
-
+        * { box-sizing: border-box; caret-color: transparent; }
+        input[type="text"], input[type="number"], input[type="date"], select { caret-color: var(--milk); user-select: text; }
+        input[type="date"] { color-scheme: dark; }
         body {
-            margin: 0;
-            padding: 24px 18px 80px;
+            margin: 0; padding: 24px 18px 80px;
             font-family: Inter, 'Segoe UI', system-ui, -apple-system, sans-serif;
             background:
                 radial-gradient(950px 480px at 85% -8%, rgba(247, 244, 235, 0.08), transparent 60%),
                 radial-gradient(760px 440px at 12% -5%, rgba(207, 196, 173, 0.09), transparent 58%),
-                repeating-linear-gradient(
-                    0deg,
-                    rgba(247, 244, 235, 0.012) 0px,
-                    rgba(247, 244, 235, 0.012) 1px,
-                    transparent 1px,
-                    transparent 4px
-                ),
+                repeating-linear-gradient(0deg, rgba(247, 244, 235, 0.012) 0px, rgba(247, 244, 235, 0.012) 1px, transparent 1px, transparent 4px),
                 var(--bg);
-            color: var(--milk);
-            -webkit-font-smoothing: antialiased;
-            user-select: none;
-            overflow-x: hidden;
+            color: var(--milk); -webkit-font-smoothing: antialiased; user-select: none; overflow-x: hidden;
         }
-
-        .ambient-sweep {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 0;
-            background: linear-gradient(115deg, transparent 35%, rgba(247, 244, 235, 0.025) 50%, transparent 65%);
-            background-size: 240% 240%;
-            animation: sweep 12s ease-in-out infinite;
-        }
-
-        @keyframes sweep {
-            0%, 100% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-        }
-
-        @keyframes riseIn {
-            from { opacity: 0; transform: translateY(14px) scale(0.99); }
-            to { opacity: 1; transform: translateY(0) scale(1); }
-        }
-
-        @keyframes subtleBreath {
-            0%, 100% { box-shadow: 0 0 0 0 rgba(247, 244, 235, 0.25); }
-            50% { box-shadow: 0 0 0 7px rgba(247, 244, 235, 0); }
-        }
-
-        @keyframes alertPulse {
-            0%, 100% { box-shadow: 0 0 0 0 rgba(224, 122, 122, 0.35); }
-            50% { box-shadow: 0 0 0 6px rgba(224, 122, 122, 0); }
-        }
-
-        .container {
-            position: relative;
-            z-index: 1;
-            max-width: 1260px;
-            margin: 0 auto;
-            animation: riseIn 0.55s var(--ease);
-        }
-
-        .topbar {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 16px;
-            padding-bottom: 18px;
-            margin-bottom: 20px;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 13px;
-        }
-
-        .crest {
-            width: 44px;
-            height: 44px;
-            border-radius: 12px;
-            background: linear-gradient(145deg, rgba(247, 244, 235, 0.16), rgba(207, 196, 173, 0.06));
-            border: 1px solid var(--border-strong);
-            display: grid;
-            place-items: center;
-            font-weight: 900;
-            font-size: 16px;
-            color: var(--milk);
-        }
-
-        .brand h1 {
-            margin: 0;
-            font-size: 21px;
-            font-weight: 900;
-            letter-spacing: 0.8px;
-            text-transform: uppercase;
-        }
-
-        .brand p {
-            margin: 2px 0 0;
-            font-size: 12.5px;
-            color: var(--muted);
-        }
-
-        .top-actions {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-            align-items: center;
-        }
-
-        .nav-link {
-            text-decoration: none;
-            padding: 8px 13px;
-            border-radius: 9px;
-            font-size: 12.5px;
-            font-weight: 700;
-            color: var(--offwhite);
-            background: var(--surface-2);
-            border: 1px solid var(--border);
-            transition: all 0.18s var(--ease);
-        }
-
-        .nav-link:hover {
-            background: var(--surface-3);
-            border-color: var(--border-strong);
-            transform: translateY(-1px);
-        }
-
-        .nav-link.active {
-            background: var(--milk);
-            color: var(--bg);
-            border-color: var(--milk);
-        }
-
-        .live-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            font-size: 12px;
-            font-weight: 700;
-            color: var(--milk);
-            background: var(--beige-soft);
-            border: 1px solid var(--border-strong);
-            padding: 6px 12px;
-            border-radius: 999px;
-            animation: subtleBreath 3s infinite;
-        }
-
-        .dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: var(--milk);
-        }
-
-        .section-tabs {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin-bottom: 18px;
-        }
-
-        .section-tab {
-            padding: 10px 16px;
-            border-radius: 11px;
-            background: var(--surface-2);
-            border: 1px solid var(--border);
-            color: var(--muted);
-            font-size: 13px;
-            font-weight: 800;
-            letter-spacing: 0.3px;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            transition: all 0.18s var(--ease);
-        }
-
-        .section-tab:hover {
-            color: var(--milk);
-            border-color: var(--border-strong);
-            transform: translateY(-1px);
-        }
-
-        .section-tab.active {
-            background: var(--milk);
-            color: var(--bg);
-            border-color: var(--milk);
-        }
-
-        .kpi-strip {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 14px;
-            margin-bottom: 20px;
-        }
-
-        .kpi-card {
-            position: relative;
-            background: linear-gradient(180deg, rgba(24, 24, 22, 0.94), rgba(14, 14, 13, 0.98));
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 16px 18px;
-            transition: transform 0.22s var(--ease), border-color 0.22s var(--ease);
-        }
-
-        .kpi-card::before {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: 16px;
-            right: 16px;
-            height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(247, 244, 235, 0.35), transparent);
-        }
-
+        .ambient-sweep { position: fixed; inset: 0; pointer-events: none; z-index: 0; background: linear-gradient(115deg, transparent 35%, rgba(247, 244, 235, 0.025) 50%, transparent 65%); background-size: 240% 240%; animation: sweep 12s ease-in-out infinite; }
+        @keyframes sweep { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+        @keyframes riseIn { from { opacity: 0; transform: translateY(14px) scale(0.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        @keyframes subtleBreath { 0%, 100% { box-shadow: 0 0 0 0 rgba(247, 244, 235, 0.25); } 50% { box-shadow: 0 0 0 7px rgba(247, 244, 235, 0); } }
+        @keyframes alertPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(224, 122, 122, 0.35); } 50% { box-shadow: 0 0 0 6px rgba(224, 122, 122, 0); } }
+        .container { position: relative; z-index: 1; max-width: 1260px; margin: 0 auto; animation: riseIn 0.55s var(--ease); }
+        .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; padding-bottom: 18px; margin-bottom: 20px; border-bottom: 1px solid var(--border); }
+        .brand { display: flex; align-items: center; gap: 13px; }
+        .crest { width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(145deg, rgba(247, 244, 235, 0.16), rgba(207, 196, 173, 0.06)); border: 1px solid var(--border-strong); display: grid; place-items: center; font-weight: 900; font-size: 16px; color: var(--milk); }
+        .brand h1 { margin: 0; font-size: 21px; font-weight: 900; letter-spacing: 0.8px; text-transform: uppercase; }
+        .brand p { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+        .top-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+        .nav-link { text-decoration: none; padding: 8px 13px; border-radius: 9px; font-size: 12.5px; font-weight: 700; color: var(--offwhite); background: var(--surface-2); border: 1px solid var(--border); transition: all 0.18s var(--ease); }
+        .nav-link:hover { background: var(--surface-3); border-color: var(--border-strong); transform: translateY(-1px); }
+        .nav-link.active { background: var(--milk); color: var(--bg); border-color: var(--milk); }
+        .live-pill { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; color: var(--milk); background: var(--beige-soft); border: 1px solid var(--border-strong); padding: 6px 12px; border-radius: 999px; animation: subtleBreath 3s infinite; }
+        .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--milk); }
+        .section-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+        .section-tab { padding: 10px 16px; border-radius: 11px; background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); font-size: 13px; font-weight: 800; letter-spacing: 0.3px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: all 0.18s var(--ease); }
+        .section-tab:hover { color: var(--milk); border-color: var(--border-strong); transform: translateY(-1px); }
+        .section-tab.active { background: var(--milk); color: var(--bg); border-color: var(--milk); }
+        .kpi-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 20px; }
+        .kpi-card { position: relative; background: linear-gradient(180deg, rgba(24, 24, 22, 0.94), rgba(14, 14, 13, 0.98)); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; transition: transform 0.22s var(--ease), border-color 0.22s var(--ease); }
+        .kpi-card::before { content: ""; position: absolute; top: 0; left: 16px; right: 16px; height: 1px; background: linear-gradient(90deg, transparent, rgba(247, 244, 235, 0.35), transparent); }
         .kpi-card:hover { transform: translateY(-2px); border-color: var(--border-strong); }
-
-        .kpi-label {
-            font-size: 11px;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.9px;
-            color: var(--muted);
-        }
-
-        .kpi-val {
-            margin-top: 6px;
-            font-size: 23px;
-            font-weight: 900;
-            color: var(--milk);
-            letter-spacing: -0.4px;
-        }
-
-        .kpi-sub {
-            margin-top: 4px;
-            font-size: 11.5px;
-            color: var(--beige);
-        }
-
-        .main-grid {
-            display: grid;
-            grid-template-columns: 395px 1fr;
-            gap: 20px;
-            align-items: start;
-        }
-
-        @media (max-width: 1000px) {
-            .main-grid { grid-template-columns: 1fr; }
-        }
-
-        .card {
-            position: relative;
-            background: linear-gradient(180deg, rgba(24, 24, 22, 0.94), rgba(14, 14, 13, 0.98));
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 20px;
-            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.48);
-        }
-
-        .card::before {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: 16px;
-            right: 16px;
-            height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(247, 244, 235, 0.36), transparent);
-        }
-
-        .card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 14px;
-            gap: 8px;
-        }
-
-        .card-title {
-            margin: 0;
-            font-size: 11.5px;
-            font-weight: 850;
-            text-transform: uppercase;
-            letter-spacing: 1.1px;
-            color: var(--beige);
-        }
-
-        .form-grid {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .row-2 {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-        }
-
-        label.lbl {
-            display: block;
-            font-size: 11px;
-            font-weight: 800;
-            color: var(--muted);
-            margin-bottom: 5px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        input[type="text"], input[type="number"], input[type="date"], select {
-            width: 100%;
-            background: var(--surface-2);
-            border: 1px solid var(--border);
-            color: var(--milk);
-            border-radius: 10px;
-            padding: 10px 12px;
-            font-size: 13.5px;
-            outline: none;
-            transition: border-color 0.18s var(--ease), box-shadow 0.18s var(--ease);
-        }
-
-        input:focus, select:focus {
-            border-color: var(--milk);
-            box-shadow: 0 0 0 3px rgba(247, 244, 235, 0.12);
-        }
-
-        .check-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            background: var(--surface-2);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 10px 12px;
-            cursor: pointer;
-            transition: border-color 0.18s var(--ease);
-        }
-
+        .kpi-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.9px; color: var(--muted); }
+        .kpi-val { margin-top: 6px; font-size: 23px; font-weight: 900; color: var(--milk); letter-spacing: -0.4px; }
+        .kpi-sub { margin-top: 4px; font-size: 11.5px; color: var(--beige); }
+        .main-grid { display: grid; grid-template-columns: 395px 1fr; gap: 20px; align-items: start; }
+        @media (max-width: 1000px) { .main-grid { grid-template-columns: 1fr; } }
+        .card { position: relative; background: linear-gradient(180deg, rgba(24, 24, 22, 0.94), rgba(14, 14, 13, 0.98)); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.48); }
+        .card::before { content: ""; position: absolute; top: 0; left: 16px; right: 16px; height: 1px; background: linear-gradient(90deg, transparent, rgba(247, 244, 235, 0.36), transparent); }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 8px; }
+        .card-title { margin: 0; font-size: 11.5px; font-weight: 850; text-transform: uppercase; letter-spacing: 1.1px; color: var(--beige); }
+        .form-grid { display: flex; flex-direction: column; gap: 12px; }
+        .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        label.lbl { display: block; font-size: 11px; font-weight: 800; color: var(--muted); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.5px; }
+        input[type="text"], input[type="number"], input[type="date"], select { width: 100%; background: var(--surface-2); border: 1px solid var(--border); color: var(--milk); border-radius: 10px; padding: 10px 12px; font-size: 13.5px; outline: none; transition: border-color 0.18s var(--ease), box-shadow 0.18s var(--ease); }
+        input:focus, select:focus { border-color: var(--milk); box-shadow: 0 0 0 3px rgba(247, 244, 235, 0.12); }
+        .check-row { display: flex; align-items: center; justify-content: space-between; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; cursor: pointer; transition: border-color 0.18s var(--ease); }
         .check-row:hover { border-color: var(--border-strong); }
-
-        .check-left {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--offwhite);
-        }
-
-        .check-left input[type="checkbox"] {
-            width: 16px;
-            height: 16px;
-            accent-color: var(--milk);
-            cursor: pointer;
-            margin: 0;
-        }
-
-        .live-calc-box {
-            background: linear-gradient(155deg, rgba(24, 24, 22, 0.96), rgba(9, 9, 9, 0.98));
-            border: 1px solid var(--border);
-            border-radius: 11px;
-            padding: 12px 14px;
-        }
-
-        .calc-row {
-            display: flex;
-            justify-content: space-between;
-            font-size: 12px;
-            color: var(--muted);
-            margin-bottom: 5px;
-        }
-
-        .calc-row:last-child {
-            margin-bottom: 0;
-            padding-top: 7px;
-            border-top: 1px dashed var(--border-strong);
-            font-size: 13.5px;
-            color: var(--milk);
-            font-weight: 700;
-        }
-
+        .check-left { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; color: var(--offwhite); }
+        .check-left input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--milk); cursor: pointer; margin: 0; }
+        .live-calc-box { background: linear-gradient(155deg, rgba(24, 24, 22, 0.96), rgba(9, 9, 9, 0.98)); border: 1px solid var(--border); border-radius: 11px; padding: 12px 14px; }
+        .calc-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+        .calc-row:last-child { margin-bottom: 0; padding-top: 7px; border-top: 1px dashed var(--border-strong); font-size: 13.5px; color: var(--milk); font-weight: 700; }
         .calc-val-milk { color: var(--milk); font-weight: 850; }
-
-        .btn {
-            background: var(--surface-2);
-            color: var(--offwhite);
-            border: 1px solid var(--border);
-            border-radius: 9px;
-            padding: 8px 13px;
-            font-size: 12.5px;
-            font-weight: 600;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            transition: all 0.18s var(--ease);
-        }
-
-        .btn:hover {
-            background: var(--surface-3);
-            border-color: var(--border-strong);
-            transform: translateY(-1px);
-        }
-
+        .btn { background: var(--surface-2); color: var(--offwhite); border: 1px solid var(--border); border-radius: 9px; padding: 8px 13px; font-size: 12.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.18s var(--ease); }
+        .btn:hover { background: var(--surface-3); border-color: var(--border-strong); transform: translateY(-1px); }
         .btn:active { transform: translateY(0) scale(0.98); }
-
-        .btn-milk {
-            background: var(--milk);
-            color: var(--bg);
-            border-color: var(--milk);
-            font-weight: 800;
-        }
-
+        .btn-milk { background: var(--milk); color: var(--bg); border-color: var(--milk); font-weight: 800; }
         .btn-milk:hover { background: var(--offwhite); border-color: var(--offwhite); }
-
-        .btn-beige {
-            background: var(--beige-soft);
-            color: var(--milk);
-            border-color: var(--border-strong);
-        }
-
+        .btn-beige { background: var(--beige-soft); color: var(--milk); border-color: var(--border-strong); }
         .btn-beige:hover { background: var(--surface-3); border-color: var(--milk); }
-
-        .btn-danger {
-            background: var(--danger-soft);
-            color: var(--danger);
-            border-color: rgba(224, 122, 122, 0.32);
-        }
-
+        .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: rgba(224, 122, 122, 0.32); }
         .btn-danger:hover { background: rgba(224, 122, 122, 0.22); border-color: var(--danger); }
-
-        .toolbar {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 12px;
-        }
-
-        .sub-toolbar {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 16px;
-            padding-bottom: 12px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-        }
-
-        .filter-pills {
-            display: flex;
-            gap: 6px;
-            flex-wrap: wrap;
-        }
-
-        .pill {
-            padding: 6px 12px;
-            border-radius: 8px;
-            background: var(--surface-2);
-            border: 1px solid var(--border);
-            color: var(--muted);
-            font-size: 12px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.16s var(--ease);
-        }
-
+        .toolbar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .sub-toolbar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+        .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+        .pill { padding: 6px 12px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.16s var(--ease); }
         .pill:hover { color: var(--milk); border-color: var(--border-strong); }
         .pill.active { background: var(--milk); border-color: var(--milk); color: var(--bg); }
-
-        .loads-list {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(315px, 1fr));
-            gap: 14px;
-        }
-
-        .load-card {
-            position: relative;
-            background: linear-gradient(175deg, rgba(26, 26, 24, 0.95), rgba(15, 15, 14, 0.98));
-            border: 1px solid var(--border);
-            border-radius: 13px;
-            padding: 16px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            gap: 12px;
-            transition: transform 0.24s var(--ease), border-color 0.24s var(--ease), box-shadow 0.24s var(--ease);
-            animation: riseIn 0.28s var(--ease);
-        }
-
-        .load-card:hover {
-            transform: translateY(-3px);
-            border-color: var(--border-strong);
-            box-shadow: 0 18px 36px rgba(0, 0, 0, 0.52);
-        }
-
-        .load-card.taken {
-            border-color: var(--border-strong);
-            background: linear-gradient(160deg, rgba(247, 244, 235, 0.09), rgba(16, 16, 15, 0.98));
-        }
-
-        .load-card.expiring {
-            border-color: rgba(230, 184, 92, 0.55);
-            background: linear-gradient(165deg, rgba(230, 184, 92, 0.09), rgba(16, 16, 15, 0.98));
-        }
-
-        .load-card.expired {
-            border-color: rgba(224, 122, 122, 0.65);
-            background: linear-gradient(165deg, rgba(224, 122, 122, 0.12), rgba(16, 16, 15, 0.98));
-            animation: alertPulse 2.6s infinite;
-        }
-
-        .load-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .status-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 5px 11px;
-            border-radius: 8px;
-            font-size: 12px;
-            font-weight: 800;
-            cursor: pointer;
-            border: 1px solid var(--border);
-            background: var(--surface);
-            color: var(--milk);
-            transition: all 0.18s var(--ease);
-        }
-
+        .loads-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(315px, 1fr)); gap: 14px; }
+        .load-card { position: relative; background: linear-gradient(175deg, rgba(26, 26, 24, 0.95), rgba(15, 15, 14, 0.98)); border: 1px solid var(--border); border-radius: 13px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; transition: transform 0.24s var(--ease), border-color 0.24s var(--ease), box-shadow 0.24s var(--ease); animation: riseIn 0.28s var(--ease); }
+        .load-card:hover { transform: translateY(-3px); border-color: var(--border-strong); box-shadow: 0 18px 36px rgba(0, 0, 0, 0.52); }
+        .load-card.taken { border-color: var(--border-strong); background: linear-gradient(160deg, rgba(247, 244, 235, 0.09), rgba(16, 16, 15, 0.98)); }
+        .load-card.expiring { border-color: rgba(230, 184, 92, 0.55); background: linear-gradient(165deg, rgba(230, 184, 92, 0.09), rgba(16, 16, 15, 0.98)); }
+        .load-card.expired { border-color: rgba(224, 122, 122, 0.65); background: linear-gradient(165deg, rgba(224, 122, 122, 0.12), rgba(16, 16, 15, 0.98)); animation: alertPulse 2.6s infinite; }
+        .load-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .status-btn { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer; border: 1px solid var(--border); background: var(--surface); color: var(--milk); transition: all 0.18s var(--ease); }
         .status-btn:hover { transform: translateY(-1px); border-color: var(--border-strong); }
-
-        .status-btn.is-taken {
-            background: var(--milk);
-            border-color: var(--milk);
-            color: var(--bg);
-        }
-
-        .status-btn.is-pending {
-            background: var(--beige-soft);
-            border-color: var(--border-strong);
-            color: var(--beige);
-        }
-
-        .substance-tag {
-            font-size: 11px;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.7px;
-            padding: 3px 8px;
-            border-radius: 999px;
-            background: var(--surface);
-            color: var(--offwhite);
-            border: 1px solid var(--border);
-        }
-
-        .cartello-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 11.5px;
-            font-weight: 850;
-            padding: 4px 10px;
-            border-radius: 999px;
-            letter-spacing: 0.3px;
-        }
-
-        .cartello-badge.green {
-            background: var(--cartello-green-soft);
-            color: var(--cartello-green);
-            border: 1px solid rgba(88, 196, 131, 0.45);
-        }
-
-        .cartello-badge.red {
-            background: var(--cartello-red-soft);
-            color: var(--cartello-red);
-            border: 1px solid rgba(224, 108, 108, 0.45);
-        }
-
-        .color-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            display: inline-block;
-        }
-
+        .status-btn.is-taken { background: var(--milk); border-color: var(--milk); color: var(--bg); }
+        .status-btn.is-pending { background: var(--beige-soft); border-color: var(--border-strong); color: var(--beige); }
+        .substance-tag { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.7px; padding: 3px 8px; border-radius: 999px; background: var(--surface); color: var(--offwhite); border: 1px solid var(--border); }
+        .cartello-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 850; padding: 4px 10px; border-radius: 999px; letter-spacing: 0.3px; }
+        .cartello-badge.green { background: var(--cartello-green-soft); color: var(--cartello-green); border: 1px solid rgba(88, 196, 131, 0.45); }
+        .cartello-badge.red { background: var(--cartello-red-soft); color: var(--cartello-red); border: 1px solid rgba(224, 108, 108, 0.45); }
+        .color-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
         .color-dot.green { background: var(--cartello-green); }
         .color-dot.red { background: var(--cartello-red); }
-
-        .assoc-name {
-            margin: 10px 0 3px;
-            font-size: 18px;
-            font-weight: 850;
-            letter-spacing: -0.2px;
-            color: var(--milk);
-        }
-
-        .qty-line {
-            font-size: 14px;
-            font-weight: 700;
-            color: var(--offwhite);
-        }
-
-        .time-alert-banner {
-            padding: 8px 11px;
-            border-radius: 9px;
-            font-size: 12px;
-            font-weight: 800;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-        }
-
-        .time-ok {
-            background: var(--beige-soft);
-            border: 1px solid var(--border);
-            color: var(--offwhite);
-        }
-
-        .time-warn {
-            background: var(--warn-soft);
-            border: 1px solid rgba(230, 184, 92, 0.5);
-            color: var(--warn);
-        }
-
-        .time-expired {
-            background: var(--danger-soft);
-            border: 1px solid rgba(224, 122, 122, 0.55);
-            color: var(--danger);
-        }
-
-        .meta-box {
-            background: rgba(9, 9, 9, 0.8);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 10px 12px;
-            font-size: 12.5px;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
-        .meta-item {
-            display: flex;
-            justify-content: space-between;
-            gap: 8px;
-        }
-
+        .assoc-name { margin: 10px 0 3px; font-size: 18px; font-weight: 850; letter-spacing: -0.2px; color: var(--milk); }
+        .qty-line { font-size: 14px; font-weight: 700; color: var(--offwhite); }
+        .time-alert-banner { padding: 8px 11px; border-radius: 9px; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .time-ok { background: var(--beige-soft); border: 1px solid var(--border); color: var(--offwhite); }
+        .time-warn { background: var(--warn-soft); border: 1px solid rgba(230, 184, 92, 0.5); color: var(--warn); }
+        .time-expired { background: var(--danger-soft); border: 1px solid rgba(224, 122, 122, 0.55); color: var(--danger); }
+        .meta-box { background: rgba(9, 9, 9, 0.8); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 12.5px; display: flex; flex-direction: column; gap: 6px; }
+        .meta-item { display: flex; justify-content: space-between; gap: 8px; }
         .meta-k { color: var(--muted); }
         .meta-v { font-weight: 700; color: var(--offwhite); text-align: right; }
-
-        .mc-nick {
-            color: var(--milk);
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-            font-size: 12px;
-        }
-
-        .load-foot {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 6px;
-            padding-top: 8px;
-            border-top: 1px solid rgba(255, 255, 255, 0.06);
-            flex-wrap: wrap;
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: 40px 20px;
-            color: var(--muted);
-            font-size: 13.5px;
-        }
-
-        .modal-backdrop {
-            position: fixed;
-            inset: 0;
-            background: rgba(4, 4, 4, 0.78);
-            backdrop-filter: blur(5px);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 18px;
-            z-index: 1000;
-        }
-
+        .mc-nick { color: var(--milk); font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12px; }
+        .load-foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.06); flex-wrap: wrap; }
+        .empty-state { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 13.5px; }
+        .modal-backdrop { position: fixed; inset: 0; background: rgba(4, 4, 4, 0.78); backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; padding: 18px; z-index: 1000; }
         .modal-backdrop.open { display: flex; }
-
-        .modal-box {
-            width: 100%;
-            max-width: 400px;
-            background: var(--surface);
-            border: 1px solid var(--border-strong);
-            border-radius: var(--radius);
-            padding: 22px;
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
-            animation: riseIn 0.22s var(--ease);
-        }
-
-        .toast {
-            position: fixed;
-            bottom: 22px;
-            right: 22px;
-            background: var(--surface-3);
-            border: 1px solid var(--milk);
-            color: var(--milk);
-            padding: 11px 16px;
-            border-radius: 11px;
-            font-size: 13px;
-            font-weight: 600;
-            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
-            opacity: 0;
-            transform: translateY(12px);
-            transition: all 0.22s var(--ease);
-            pointer-events: none;
-            z-index: 1200;
-        }
-
+        .modal-box { width: 100%; max-width: 400px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 22px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7); animation: riseIn 0.22s var(--ease); }
+        .toast { position: fixed; bottom: 22px; right: 22px; background: var(--surface-3); border: 1px solid var(--milk); color: var(--milk); padding: 11px 16px; border-radius: 11px; font-size: 13px; font-weight: 600; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55); opacity: 0; transform: translateY(12px); transition: all 0.22s var(--ease); pointer-events: none; z-index: 1200; }
         .toast.show { opacity: 1; transform: translateY(0); }
     </style>
 </head>
@@ -795,33 +149,15 @@
         </header>
 
         <nav class="section-tabs" aria-label="Sezioni Carichi">
-            <button class="section-tab active" id="tabAssoc" onclick="switchSection('assoc')">
-                <span>Carichi Associazioni</span>
-            </button>
-            <button class="section-tab" id="tabCartello" onclick="switchSection('cartello')">
-                <span>Carichi Cartello</span>
-                <span style="font-size:11px; opacity:0.85;">(Verde / Rosso)</span>
-            </button>
+            <button class="section-tab active" id="tabAssoc" onclick="switchSection('assoc')"><span>Carichi Associazioni</span></button>
+            <button class="section-tab" id="tabCartello" onclick="switchSection('cartello')"><span>Carichi Cartello</span><span style="font-size:11px; opacity:0.85;">(Verde / Rosso)</span></button>
         </nav>
 
-        <!-- ==================== SEZIONE ASSOCIAZIONI ==================== -->
         <div id="sectionAssoc">
             <section class="kpi-strip">
-                <div class="kpi-card">
-                    <div class="kpi-label">Carichi Associazioni</div>
-                    <div class="kpi-val" id="kpiAssocCount">0</div>
-                    <div class="kpi-sub" id="kpiAssocSplit">0 presi • 0 da prendere</div>
-                </div>
-                <div class="kpi-card">
-                    <div class="kpi-label">Volume Totale Stack</div>
-                    <div class="kpi-val" id="kpiAssocStacks">0</div>
-                    <div class="kpi-sub" id="kpiAssocGrams">0 g totali (1 stack = 64g)</div>
-                </div>
-                <div class="kpi-card">
-                    <div class="kpi-label">Valore Stimato Carichi</div>
-                    <div class="kpi-val" id="kpiAssocValue">0$</div>
-                    <div class="kpi-sub">≤80 = 10$/g • Over 80 = 10,5$/g • Over 140 = 11$/g</div>
-                </div>
+                <div class="kpi-card"><div class="kpi-label">Carichi Associazioni</div><div class="kpi-val" id="kpiAssocCount">0</div><div class="kpi-sub" id="kpiAssocSplit">0 presi • 0 da prendere</div></div>
+                <div class="kpi-card"><div class="kpi-label">Volume Totale Stack</div><div class="kpi-val" id="kpiAssocStacks">0</div><div class="kpi-sub" id="kpiAssocGrams">0 g totali (1 stack = 64g)</div></div>
+                <div class="kpi-card"><div class="kpi-label">Valore Stimato Carichi</div><div class="kpi-val" id="kpiAssocValue">0$</div><div class="kpi-sub">≤80 = 10$/g • Over 80 = 10,5$/g • Over 140 = 11$/g</div></div>
             </section>
 
             <div class="main-grid">
@@ -830,72 +166,42 @@
                         <h2 class="card-title" id="assocFormTitle">Nuovo Carico Associazione</h2>
                         <button class="btn" id="assocCancelBtn" onclick="resetAssocForm()" style="display:none; padding:5px 9px; font-size:11.5px;">Annulla</button>
                     </div>
-
                     <form class="form-grid" onsubmit="handleSaveAssocLoad(event)">
-                        <div>
-                            <label class="lbl" for="inpAssoc">Associazione</label>
+                        <div><label class="lbl" for="inpAssoc">Associazione</label>
                             <input type="text" id="inpAssoc" placeholder="Es. Groove, Ballas..." required list="assocSuggestions">
                             <datalist id="assocSuggestions"></datalist>
                         </div>
-
                         <div class="row-2">
-                            <div>
-                                <label class="lbl" for="inpAssocStacks">Quantità Stack</label>
-                                <input type="number" id="inpAssocStacks" step="0.1" min="0" value="40" required oninput="updateAssocLiveCalc()">
-                            </div>
-                            <div>
-                                <label class="lbl" for="inpAssocPrefix">Prefisso / Nota</label>
-                                <input type="text" id="inpAssocPrefix" placeholder="Es. min. oppure vuoto">
-                            </div>
+                            <div><label class="lbl" for="inpAssocStacks">Quantità Stack</label><input type="number" id="inpAssocStacks" step="0.1" min="0" value="40" required oninput="updateAssocLiveCalc()"></div>
+                            <div><label class="lbl" for="inpAssocPrefix">Prefisso / Nota</label><input type="text" id="inpAssocPrefix" placeholder="Es. min. oppure vuoto"></div>
                         </div>
-
                         <div class="row-2">
-                            <div>
-                                <label class="lbl" for="inpAssocSubstance">Sostanza</label>
+                            <div><label class="lbl" for="inpAssocSubstance">Sostanza</label>
                                 <select id="inpAssocSubstance">
                                     <option value="Marijuana">Marijuana</option>
                                     <option value="Cannabis" selected>Cannabis</option>
                                     <option value="Joint">Joint</option>
                                 </select>
                             </div>
-                            <div>
-                                <label class="lbl" for="inpAssocDeadline">Data Scadenza</label>
-                                <input type="date" id="inpAssocDeadline" required oninput="updateAssocDeadlinePreview()">
-                            </div>
+                            <div><label class="lbl" for="inpAssocDeadline">Data Scadenza</label><input type="date" id="inpAssocDeadline" required oninput="updateAssocDeadlinePreview()"></div>
                         </div>
-
                         <div id="assocDeadlineStatus" class="time-alert-banner time-ok" style="display:none;"></div>
-
                         <div class="check-row" onclick="toggleAssocTakenCheckbox()">
                             <span class="check-left">
                                 <input type="checkbox" id="chkAssocTaken" onclick="event.stopPropagation(); onAssocTakenChange()">
                                 <span>Preso ( ✅ ) — altrimenti In attesa ( ❔ )</span>
                             </span>
                         </div>
-
                         <div id="assocTakenByWrap" style="display:none;">
                             <label class="lbl" for="inpAssocTakenBy">Preso da (Nick Minecraft)</label>
                             <input type="text" id="inpAssocTakenBy" placeholder="Es. Yokomomo_">
                         </div>
-
                         <div class="live-calc-box">
-                            <div class="calc-row">
-                                <span>Grammi (Stack × 64)</span>
-                                <strong id="calcAssocGrams">2.560 g</strong>
-                            </div>
-                            <div class="calc-row">
-                                <span>Tariffa fascia</span>
-                                <strong id="calcAssocRate">10$/g</strong>
-                            </div>
-                            <div class="calc-row">
-                                <span>Valore calcolato</span>
-                                <span class="calc-val-milk" id="calcAssocValue">25.600$</span>
-                            </div>
+                            <div class="calc-row"><span>Grammi (Stack × 64)</span><strong id="calcAssocGrams">2.560 g</strong></div>
+                            <div class="calc-row"><span>Tariffa fascia</span><strong id="calcAssocRate">10$/g</strong></div>
+                            <div class="calc-row"><span>Valore calcolato</span><span class="calc-val-milk" id="calcAssocValue">25.600$</span></div>
                         </div>
-
-                        <button type="submit" class="btn btn-milk" id="assocSubmitBtn" style="padding:11px 16px; font-size:13.5px;">
-                            Salva Carico Associazione
-                        </button>
+                        <button type="submit" class="btn btn-milk" id="assocSubmitBtn" style="padding:11px 16px; font-size:13.5px;">Salva Carico Associazione</button>
                     </form>
                 </section>
 
@@ -913,7 +219,6 @@
                             <input type="file" id="importFile" accept=".json" style="display:none" onchange="importAllData(event)">
                         </div>
                     </div>
-
                     <div class="sub-toolbar">
                         <div class="filter-pills" id="assocSubstanceFilters">
                             <button class="pill active" data-sub="all" onclick="setAssocSubstanceFilter('all')">Tutte le sostanze</button>
@@ -921,7 +226,6 @@
                             <button class="pill" data-sub="Cannabis" onclick="setAssocSubstanceFilter('Cannabis')">Cannabis</button>
                             <button class="pill" data-sub="Joint" onclick="setAssocSubstanceFilter('Joint')">Joint</button>
                         </div>
-
                         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
                             <input type="text" id="searchAssoc" placeholder="Cerca associazione, nick MC o data..." style="width:220px; padding:7px 11px; font-size:12.5px;" oninput="renderAssocLoads()">
                             <select id="sortAssoc" style="width:auto; padding:7px 10px; font-size:12px;" onchange="renderAssocLoads()">
@@ -933,30 +237,16 @@
                             </select>
                         </div>
                     </div>
-
                     <div class="loads-list" id="assocLoadsContainer"></div>
                 </section>
             </div>
         </div>
 
-        <!-- ==================== SEZIONE CARTELLO ==================== -->
         <div id="sectionCartello" style="display:none;">
             <section class="kpi-strip">
-                <div class="kpi-card">
-                    <div class="kpi-label">Carichi Cartello</div>
-                    <div class="kpi-val" id="kpiCartelloCount">0</div>
-                    <div class="kpi-sub" id="kpiCartelloSplit">0 Cartello 1 (Verde) • 0 Cartello 2 (Rosso)</div>
-                </div>
-                <div class="kpi-card">
-                    <div class="kpi-label">Volume Totale Cartelli</div>
-                    <div class="kpi-val" id="kpiCartelloStacks">0</div>
-                    <div class="kpi-sub" id="kpiCartelloGrams">0 g totali (1 stack = 64g)</div>
-                </div>
-                <div class="kpi-card">
-                    <div class="kpi-label">Valore Stabilito Totale</div>
-                    <div class="kpi-val" id="kpiCartelloValue">0$</div>
-                    <div class="kpi-sub" id="kpiCartelloPending">0 da prendere • 0 presi</div>
-                </div>
+                <div class="kpi-card"><div class="kpi-label">Carichi Cartello</div><div class="kpi-val" id="kpiCartelloCount">0</div><div class="kpi-sub" id="kpiCartelloSplit">0 Cartello 1 (Verde) • 0 Cartello 2 (Rosso)</div></div>
+                <div class="kpi-card"><div class="kpi-label">Volume Totale Cartelli</div><div class="kpi-val" id="kpiCartelloStacks">0</div><div class="kpi-sub" id="kpiCartelloGrams">0 g totali (1 stack = 64g)</div></div>
+                <div class="kpi-card"><div class="kpi-label">Valore Stabilito Totale</div><div class="kpi-val" id="kpiCartelloValue">0$</div><div class="kpi-sub" id="kpiCartelloPending">0 da prendere • 0 presi</div></div>
             </section>
 
             <div class="main-grid">
@@ -965,7 +255,6 @@
                         <h2 class="card-title" id="cartelloFormTitle">Nuovo Carico Cartello</h2>
                         <button class="btn" id="cartelloCancelBtn" onclick="resetCartelloForm()" style="display:none; padding:5px 9px; font-size:11.5px;">Annulla</button>
                     </div>
-
                     <form class="form-grid" onsubmit="handleSaveCartelloLoad(event)">
                         <div>
                             <label class="lbl" for="inpCartello">Cartello</label>
@@ -974,65 +263,37 @@
                                 <option value="Cartello 2">Cartello 2 (Rosso)</option>
                             </select>
                         </div>
-
                         <div class="row-2">
-                            <div>
-                                <label class="lbl" for="inpCartelloStacks">Quantità Stack</label>
-                                <input type="number" id="inpCartelloStacks" step="0.1" min="0" value="80" required oninput="updateCartelloLiveCalc()">
-                            </div>
-                            <div>
-                                <label class="lbl" for="inpCartelloPrice">Prezzo Stabilito ($/g)</label>
-                                <input type="number" id="inpCartelloPrice" step="0.1" min="0" value="11.5" required oninput="updateCartelloLiveCalc()">
-                            </div>
+                            <div><label class="lbl" for="inpCartelloStacks">Quantità Stack</label><input type="number" id="inpCartelloStacks" step="0.1" min="0" value="80" required oninput="updateCartelloLiveCalc()"></div>
+                            <div><label class="lbl" for="inpCartelloPrice">Prezzo Stabilito ($/g)</label><input type="number" id="inpCartelloPrice" step="0.1" min="0" value="11.5" required oninput="updateCartelloLiveCalc()"></div>
                         </div>
-
                         <div class="row-2">
-                            <div>
-                                <label class="lbl" for="inpCartelloSubstance">Sostanza</label>
+                            <div><label class="lbl" for="inpCartelloSubstance">Sostanza</label>
                                 <select id="inpCartelloSubstance">
                                     <option value="Marijuana">Marijuana</option>
                                     <option value="Cannabis" selected>Cannabis</option>
                                     <option value="Joint">Joint</option>
                                 </select>
                             </div>
-                            <div>
-                                <label class="lbl" for="inpCartelloDeadline">Data Scadenza</label>
-                                <input type="date" id="inpCartelloDeadline" value="2026-12-10" required oninput="updateCartelloDeadlinePreview()">
-                            </div>
+                            <div><label class="lbl" for="inpCartelloDeadline">Data Scadenza</label><input type="date" id="inpCartelloDeadline" value="2026-12-10" required oninput="updateCartelloDeadlinePreview()"></div>
                         </div>
-
                         <div id="cartelloDeadlineStatus" class="time-alert-banner time-ok" style="display:none;"></div>
-
                         <div class="check-row" onclick="toggleCartelloTakenCheckbox()">
                             <span class="check-left">
                                 <input type="checkbox" id="chkCartelloTaken" onclick="event.stopPropagation(); onCartelloTakenChange()">
                                 <span>Preso ( ✅ ) — altrimenti In attesa ( ❔ )</span>
                             </span>
                         </div>
-
                         <div id="cartelloTakenByWrap" style="display:none;">
                             <label class="lbl" for="inpCartelloTakenBy">Preso da (Nick Minecraft)</label>
                             <input type="text" id="inpCartelloTakenBy" placeholder="Es. Yokomomo_">
                         </div>
-
                         <div class="live-calc-box">
-                            <div class="calc-row">
-                                <span>Grammi (Stack × 64)</span>
-                                <strong id="calcCartelloGrams">5.120 g</strong>
-                            </div>
-                            <div class="calc-row">
-                                <span>Prezzo stabilito</span>
-                                <strong id="calcCartelloRate">11,5$/g</strong>
-                            </div>
-                            <div class="calc-row">
-                                <span>Totale carico</span>
-                                <span class="calc-val-milk" id="calcCartelloValue">58.880$</span>
-                            </div>
+                            <div class="calc-row"><span>Grammi (Stack × 64)</span><strong id="calcCartelloGrams">5.120 g</strong></div>
+                            <div class="calc-row"><span>Prezzo stabilito</span><strong id="calcCartelloRate">11,5$/g</strong></div>
+                            <div class="calc-row"><span>Totale carico</span><span class="calc-val-milk" id="calcCartelloValue">58.880$</span></div>
                         </div>
-
-                        <button type="submit" class="btn btn-milk" id="cartelloSubmitBtn" style="padding:11px 16px; font-size:13.5px;">
-                            Salva Carico Cartello
-                        </button>
+                        <button type="submit" class="btn btn-milk" id="cartelloSubmitBtn" style="padding:11px 16px; font-size:13.5px;">Salva Carico Cartello</button>
                     </form>
                 </section>
 
@@ -1049,14 +310,12 @@
                             <button class="btn" onclick="document.getElementById('importFile').click()">Importa JSON</button>
                         </div>
                     </div>
-
                     <div class="sub-toolbar">
                         <div class="filter-pills" id="cartelloStatusFilters">
                             <button class="pill active" data-cstatus="all" onclick="setCartelloStatusFilter('all')">Tutti gli stati</button>
                             <button class="pill" data-cstatus="pending" onclick="setCartelloStatusFilter('pending')">Da Prendere (❔)</button>
                             <button class="pill" data-cstatus="taken" onclick="setCartelloStatusFilter('taken')">Presi (✅)</button>
                         </div>
-
                         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
                             <input type="text" id="searchCartello" placeholder="Cerca cartello, sostanza, nick o data..." style="width:220px; padding:7px 11px; font-size:12.5px;" oninput="renderCartelloLoads()">
                             <select id="sortCartello" style="width:auto; padding:7px 10px; font-size:12px;" onchange="renderCartelloLoads()">
@@ -1067,7 +326,6 @@
                             </select>
                         </div>
                     </div>
-
                     <div class="loads-list" id="cartelloLoadsContainer"></div>
                 </section>
             </div>
@@ -1089,60 +347,33 @@
 
     <div class="toast" id="toast"></div>
 
+    <!-- ============ FIREBASE SDK ============ -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
     <script>
         const ASSOC_STORAGE_KEY = "rp_madrazo_loads_db_v1";
         const CARTELLO_STORAGE_KEY = "rp_madrazo_cartello_db_v1";
         const SUBSTANCES = ["Marijuana", "Cannabis", "Joint"];
         const CARTELLI = ["Cartello 1", "Cartello 2"];
 
+        // ===== FIREBASE INIT =====
+        firebase.initializeApp({
+            databaseURL: "https://madrazopanel-default-rtdb.europe-west1.firebasedatabase.app"
+        });
+        const db = firebase.database();
+        const assocRef = db.ref('assocLoads');
+        const cartelloRef = db.ref('cartelloLoads');
+
+        // ===== DATI DEFAULT =====
         const DEFAULT_ASSOC_LOADS = [
-            {
-                id: "load_groove_1",
-                association: "Groove",
-                stacks: 40,
-                prefix: "min.",
-                substance: "Cannabis",
-                deadline: "2026-12-10",
-                taken: false,
-                takenBy: "",
-                createdAt: 1733700001000
-            },
-            {
-                id: "load_groove_2",
-                association: "Groove",
-                stacks: 12.5,
-                prefix: "",
-                substance: "Cannabis",
-                deadline: "2026-12-02",
-                taken: true,
-                takenBy: "Yokomomo_",
-                createdAt: 1733700002000
-            }
+            { id: "load_groove_1", association: "Groove", stacks: 40, prefix: "min.", substance: "Cannabis", deadline: "2026-12-10", taken: false, takenBy: "", createdAt: 1733700001000 },
+            { id: "load_groove_2", association: "Groove", stacks: 12.5, prefix: "", substance: "Cannabis", deadline: "2026-12-02", taken: true, takenBy: "Yokomomo_", createdAt: 1733700002000 }
         ];
 
         const DEFAULT_CARTELLO_LOADS = [
-            {
-                id: "cartello_1_init",
-                cartello: "Cartello 1",
-                stacks: 80,
-                price: 11.5,
-                substance: "Cannabis",
-                deadline: "2026-12-10",
-                taken: false,
-                takenBy: "",
-                createdAt: 1733700003000
-            },
-            {
-                id: "cartello_2_init",
-                cartello: "Cartello 2",
-                stacks: 60,
-                price: 11.5,
-                substance: "Marijuana",
-                deadline: "2026-12-12",
-                taken: false,
-                takenBy: "",
-                createdAt: 1733700004000
-            }
+            { id: "cartello_1_init", cartello: "Cartello 1", stacks: 80, price: 11.5, substance: "Cannabis", deadline: "2026-12-10", taken: false, takenBy: "", createdAt: 1733700003000 },
+            { id: "cartello_2_init", cartello: "Cartello 2", stacks: 60, price: 11.5, substance: "Marijuana", deadline: "2026-12-12", taken: false, takenBy: "", createdAt: 1733700004000 }
         ];
 
         let activeSection = "assoc";
@@ -1157,7 +388,7 @@
         let currentCartelloGroupFilter = "all";
         let currentCartelloStatusFilter = "all";
 
-        let pendingModalTarget = null; // { type: "assoc" | "cartello", id: string }
+        let pendingModalTarget = null;
 
         function toast(msg) {
             const el = document.getElementById("toast");
@@ -1189,9 +420,7 @@
 
         function getCartelloMeta(cartelloName) {
             const norm = normalizeCartello(cartelloName);
-            if (norm === "Cartello 2") {
-                return { name: "Cartello 2", colorLabel: "Rosso", colorClass: "red" };
-            }
+            if (norm === "Cartello 2") return { name: "Cartello 2", colorLabel: "Rosso", colorClass: "red" };
             return { name: "Cartello 1", colorLabel: "Verde", colorClass: "green" };
         }
 
@@ -1200,11 +429,7 @@
             const trimmed = rawDate.trim();
             if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
             const match = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(trimmed);
-            if (match) {
-                const dd = match[1].padStart(2, "0");
-                const mm = match[2].padStart(2, "0");
-                return `${match[3]}-${mm}-${dd}`;
-            }
+            if (match) return `${match[3]}-${match[2].padStart(2, "0")}-${match[1].padStart(2, "0")}`;
             return "";
         }
 
@@ -1225,93 +450,94 @@
         }
 
         function getDeadlineEvaluation(isoDate, isTaken) {
-            if (isTaken) {
-                return { state: "none", label: "", diffDays: null };
-            }
+            if (isTaken) return { state: "none", label: "", diffDays: null };
             const iso = normalizeDateISO(isoDate);
-            if (!iso) {
-                return { state: "none", label: "", diffDays: null };
-            }
+            if (!iso) return { state: "none", label: "", diffDays: null };
             const [y, m, d] = iso.split("-").map(Number);
             const targetMs = new Date(y, m - 1, d).getTime();
             const todayMs = getTodayStartMs();
             const diffDays = Math.round((targetMs - todayMs) / 86400000);
-
             if (diffDays < 0) {
                 const absD = Math.abs(diffDays);
-                return {
-                    state: "expired",
-                    label: `ALERT: Scaduto da ${absD} ${absD === 1 ? "giorno" : "giorni"}`,
-                    diffDays
-                };
+                return { state: "expired", label: `ALERT: Scaduto da ${absD} ${absD === 1 ? "giorno" : "giorni"}`, diffDays };
             }
-            if (diffDays === 0) {
-                return {
-                    state: "expiring",
-                    label: "ALERT: Scade oggi",
-                    diffDays: 0
-                };
-            }
-            if (diffDays <= 2) {
-                return {
-                    state: "expiring",
-                    label: `ALERT: Sta per scadere (${diffDays} ${diffDays === 1 ? "giorno" : "giorni"})`,
-                    diffDays
-                };
-            }
-            return {
-                state: "ok",
-                label: `Ancora tempo: ${diffDays} giorni`,
-                diffDays
-            };
+            if (diffDays === 0) return { state: "expiring", label: "ALERT: Scade oggi", diffDays: 0 };
+            if (diffDays <= 2) return { state: "expiring", label: `ALERT: Sta per scadere (${diffDays} ${diffDays === 1 ? "giorno" : "giorni"})`, diffDays };
+            return { state: "ok", label: `Ancora tempo: ${diffDays} giorni`, diffDays };
         }
 
-        function loadAssocFromStorage() {
-            try {
-                const raw = localStorage.getItem(ASSOC_STORAGE_KEY);
-                if (!raw) {
-                    localStorage.setItem(ASSOC_STORAGE_KEY, JSON.stringify(DEFAULT_ASSOC_LOADS));
-                    return [...DEFAULT_ASSOC_LOADS];
-                }
-                const parsed = JSON.parse(raw);
-                if (!Array.isArray(parsed)) return [...DEFAULT_ASSOC_LOADS];
-                return parsed.map(x => ({
-                    ...x,
-                    substance: normalizeSubstance(x.substance),
-                    deadline: normalizeDateISO(x.deadline) || "2026-12-15"
-                }));
-            } catch {
-                return [...DEFAULT_ASSOC_LOADS];
+        // ===== FIREBASE SYNC =====
+        assocRef.on('value', snapshot => {
+            const data = snapshot.val();
+            if (!data) {
+                try {
+                    const lsRaw = localStorage.getItem(ASSOC_STORAGE_KEY);
+                    if (lsRaw) {
+                        const parsed = JSON.parse(lsRaw);
+                        if (Array.isArray(parsed) && parsed.length > 0) {
+                            assocRef.set(parsed);
+                            toast("Migrazione carichi associazioni: localStorage → Firebase");
+                            return;
+                        }
+                    }
+                } catch (e) { /* ignore */ }
+                assocRef.set(DEFAULT_ASSOC_LOADS);
+                return;
             }
-        }
+            assocLoads = Object.values(data).map(x => ({
+                ...x,
+                substance: normalizeSubstance(x.substance),
+                deadline: normalizeDateISO(x.deadline) || "2026-12-15"
+            }));
+            updateAssocKPIs();
+            renderAssocLoads();
+        }, err => {
+            console.error("Firebase assoc error:", err);
+            toast("Errore connessione Firebase");
+        });
 
-        function loadCartelloFromStorage() {
-            try {
-                const raw = localStorage.getItem(CARTELLO_STORAGE_KEY);
-                if (!raw) {
-                    localStorage.setItem(CARTELLO_STORAGE_KEY, JSON.stringify(DEFAULT_CARTELLO_LOADS));
-                    return [...DEFAULT_CARTELLO_LOADS];
-                }
-                const parsed = JSON.parse(raw);
-                if (!Array.isArray(parsed)) return [...DEFAULT_CARTELLO_LOADS];
-                return parsed.map(x => ({
-                    ...x,
-                    cartello: normalizeCartello(x.cartello),
-                    price: Math.max(0, parseFloat(x.price) || 11.5),
-                    substance: normalizeSubstance(x.substance),
-                    deadline: normalizeDateISO(x.deadline) || "2026-12-10"
-                }));
-            } catch {
-                return [...DEFAULT_CARTELLO_LOADS];
+        cartelloRef.on('value', snapshot => {
+            const data = snapshot.val();
+            if (!data) {
+                try {
+                    const lsRaw = localStorage.getItem(CARTELLO_STORAGE_KEY);
+                    if (lsRaw) {
+                        const parsed = JSON.parse(lsRaw);
+                        if (Array.isArray(parsed) && parsed.length > 0) {
+                            cartelloRef.set(parsed);
+                            toast("Migrazione carichi cartello: localStorage → Firebase");
+                            return;
+                        }
+                    }
+                } catch (e) { /* ignore */ }
+                cartelloRef.set(DEFAULT_CARTELLO_LOADS);
+                return;
             }
-        }
+            cartelloLoads = Object.values(data).map(x => ({
+                ...x,
+                cartello: normalizeCartello(x.cartello),
+                price: Math.max(0, parseFloat(x.price) || 11.5),
+                substance: normalizeSubstance(x.substance),
+                deadline: normalizeDateISO(x.deadline) || "2026-12-10"
+            }));
+            updateCartelloKPIs();
+            renderCartelloLoads();
+        }, err => {
+            console.error("Firebase cartello error:", err);
+        });
 
         function saveAssocToStorage() {
-            localStorage.setItem(ASSOC_STORAGE_KEY, JSON.stringify(assocLoads));
+            assocRef.set(assocLoads).catch(err => {
+                console.error("Firebase save assoc:", err);
+                toast("Errore salvataggio su Firebase");
+            });
         }
 
         function saveCartelloToStorage() {
-            localStorage.setItem(CARTELLO_STORAGE_KEY, JSON.stringify(cartelloLoads));
+            cartelloRef.set(cartelloLoads).catch(err => {
+                console.error("Firebase save cartello:", err);
+                toast("Errore salvataggio su Firebase");
+            });
         }
 
         // ==================== ASSOCIAZIONI ====================
@@ -1321,8 +547,7 @@
             let rate = 10;
             if (s > 140) rate = 11;
             else if (s > 80) rate = 10.5;
-            const value = Math.floor(grams * rate);
-            return { stacks: s, grams, rate, value };
+            return { stacks: s, grams, rate, value: Math.floor(grams * rate) };
         }
 
         function updateAssocLiveCalc() {
@@ -1337,20 +562,11 @@
             const taken = document.getElementById("chkAssocTaken").checked;
             const iso = document.getElementById("inpAssocDeadline").value;
             const box = document.getElementById("assocDeadlineStatus");
-            if (taken || !iso) {
-                box.style.display = "none";
-                return;
-            }
+            if (taken || !iso) { box.style.display = "none"; return; }
             const ev = getDeadlineEvaluation(iso, false);
-            if (ev.state === "none") {
-                box.style.display = "none";
-                return;
-            }
+            if (ev.state === "none") { box.style.display = "none"; return; }
             box.style.display = "flex";
-            box.className = "time-alert-banner " + (
-                ev.state === "expired" ? "time-expired" :
-                ev.state === "expiring" ? "time-warn" : "time-ok"
-            );
+            box.className = "time-alert-banner " + (ev.state === "expired" ? "time-expired" : ev.state === "expiring" ? "time-warn" : "time-ok");
             box.innerHTML = `<span>${ev.label}</span><span>${formatDateIT(iso)}</span>`;
         }
 
@@ -1376,26 +592,15 @@
             const deadline = normalizeDateISO(document.getElementById("inpAssocDeadline").value);
             const taken = document.getElementById("chkAssocTaken").checked;
             const takenBy = taken ? document.getElementById("inpAssocTakenBy").value.trim() : "";
-
-            if (!association || !deadline) {
-                toast("Seleziona una data valida");
-                return;
-            }
+            if (!association || !deadline) { toast("Seleziona una data valida"); return; }
 
             if (editingAssocId) {
-                assocLoads = assocLoads.map(item => item.id === editingAssocId ? {
-                    ...item, association, stacks, prefix, substance, deadline, taken, takenBy
-                } : item);
+                assocLoads = assocLoads.map(item => item.id === editingAssocId ? { ...item, association, stacks, prefix, substance, deadline, taken, takenBy } : item);
                 toast(`Carico di ${association} aggiornato`);
             } else {
-                assocLoads.unshift({
-                    id: "assoc_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-                    association, stacks, prefix, substance, deadline, taken, takenBy,
-                    createdAt: Date.now()
-                });
+                assocLoads.unshift({ id: "assoc_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), association, stacks, prefix, substance, deadline, taken, takenBy, createdAt: Date.now() });
                 toast(`Nuovo carico aggiunto per ${association}`);
             }
-
             saveAssocToStorage();
             resetAssocForm();
             renderAssocAll();
@@ -1408,7 +613,6 @@
             document.getElementById("assocFormTitle").textContent = "Modifica Carico Associazione";
             document.getElementById("assocCancelBtn").style.display = "inline-flex";
             document.getElementById("assocSubmitBtn").textContent = "Aggiorna Carico";
-
             document.getElementById("inpAssoc").value = item.association;
             document.getElementById("inpAssocStacks").value = item.stacks;
             document.getElementById("inpAssocPrefix").value = item.prefix || "";
@@ -1417,7 +621,6 @@
             document.getElementById("chkAssocTaken").checked = !!item.taken;
             document.getElementById("assocTakenByWrap").style.display = item.taken ? "block" : "none";
             document.getElementById("inpAssocTakenBy").value = item.takenBy || "";
-
             updateAssocLiveCalc();
             updateAssocDeadlinePreview();
             window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1428,7 +631,6 @@
             document.getElementById("assocFormTitle").textContent = "Nuovo Carico Associazione";
             document.getElementById("assocCancelBtn").style.display = "none";
             document.getElementById("assocSubmitBtn").textContent = "Salva Carico Associazione";
-
             document.getElementById("inpAssoc").value = "";
             document.getElementById("inpAssocStacks").value = "40";
             document.getElementById("inpAssocPrefix").value = "";
@@ -1451,37 +653,26 @@
 
         function setAssocStatusFilter(filter) {
             currentAssocStatusFilter = filter;
-            document.querySelectorAll("#assocStatusFilters .pill").forEach(btn => {
-                btn.classList.toggle("active", btn.dataset.filter === filter);
-            });
+            document.querySelectorAll("#assocStatusFilters .pill").forEach(btn => btn.classList.toggle("active", btn.dataset.filter === filter));
             renderAssocLoads();
         }
 
         function setAssocSubstanceFilter(sub) {
             currentAssocSubstanceFilter = sub;
-            document.querySelectorAll("#assocSubstanceFilters .pill").forEach(btn => {
-                btn.classList.toggle("active", btn.dataset.sub === sub);
-            });
+            document.querySelectorAll("#assocSubstanceFilters .pill").forEach(btn => btn.classList.toggle("active", btn.dataset.sub === sub));
             renderAssocLoads();
         }
 
         function getFilteredAssocLoads() {
             const q = document.getElementById("searchAssoc").value.trim().toLowerCase();
             const sort = document.getElementById("sortAssoc").value;
-
             const filtered = assocLoads.filter(item => {
                 if (currentAssocStatusFilter === "taken" && !item.taken) return false;
                 if (currentAssocStatusFilter === "pending" && item.taken) return false;
                 if (currentAssocSubstanceFilter !== "all" && normalizeSubstance(item.substance) !== currentAssocSubstanceFilter) return false;
                 if (!q) return true;
-                return (
-                    item.association.toLowerCase().includes(q) ||
-                    (item.takenBy || "").toLowerCase().includes(q) ||
-                    formatDateIT(item.deadline).toLowerCase().includes(q) ||
-                    (item.substance || "").toLowerCase().includes(q)
-                );
+                return item.association.toLowerCase().includes(q) || (item.takenBy || "").toLowerCase().includes(q) || formatDateIT(item.deadline).toLowerCase().includes(q) || (item.substance || "").toLowerCase().includes(q);
             });
-
             filtered.sort((a, b) => {
                 if (sort === "deadline_asc") return normalizeDateISO(a.deadline).localeCompare(normalizeDateISO(b.deadline));
                 if (sort === "stacks_desc") return (parseFloat(b.stacks) || 0) - (parseFloat(a.stacks) || 0);
@@ -1489,7 +680,6 @@
                 if (sort === "assoc_asc") return a.association.localeCompare(b.association, "it");
                 return (b.createdAt || 0) - (a.createdAt || 0);
             });
-
             return filtered;
         }
 
@@ -1499,16 +689,10 @@
             const qtyText = `${item.prefix ? item.prefix + " " : ""}${formatNumberIT(item.stacks)} stack ${subLower}`;
             const dateStr = formatDateIT(item.deadline);
             const ev = getDeadlineEvaluation(item.deadline, item.taken);
-
             let line = `[ ${icon} ] ${item.association}: ${qtyText} ; scadenza ${dateStr}`;
-            if (!item.taken && ev.state !== "none") {
-                line += ` (${ev.label})`;
-            }
-
+            if (!item.taken && ev.state !== "none") line += ` (${ev.label})`;
             const lines = ["`Carichi stupefacenti`", "", line];
-            if (item.taken && item.takenBy) {
-                lines.push("", `Preso da ${item.takenBy}`);
-            }
+            if (item.taken && item.takenBy) lines.push("", `Preso da ${item.takenBy}`);
             lines.push("#caricodroga");
             return lines.join("\n");
         }
@@ -1516,41 +700,30 @@
         function copySingleAssocDiscord(id) {
             const item = assocLoads.find(x => x.id === id);
             if (!item) return;
-            navigator.clipboard.writeText(formatAssocDiscordBlock(item)).then(() => {
-                toast(`Formato Discord copiato (${item.association})`);
-            });
+            navigator.clipboard.writeText(formatAssocDiscordBlock(item)).then(() => toast(`Formato Discord copiato (${item.association})`));
         }
 
         function copyFilteredAssocDiscord() {
             const list = getFilteredAssocLoads();
-            if (list.length === 0) {
-                toast("Nessun carico da copiare");
-                return;
-            }
-            navigator.clipboard.writeText(list.map(formatAssocDiscordBlock).join("\n-----------------\n")).then(() => {
-                toast(`Copiati ${list.length} carichi associazioni`);
-            });
+            if (list.length === 0) { toast("Nessun carico da copiare"); return; }
+            navigator.clipboard.writeText(list.map(formatAssocDiscordBlock).join("\n-----------------\n")).then(() => toast(`Copiati ${list.length} carichi associazioni`));
         }
 
         function updateAssocKPIs() {
             const totalCount = assocLoads.length;
             const takenCount = assocLoads.filter(x => x.taken).length;
             const pendingCount = totalCount - takenCount;
-
-            let totalStacks = 0;
-            let totalValue = 0;
+            let totalStacks = 0, totalValue = 0;
             assocLoads.forEach(item => {
                 const p = calculateAssocPricing(item.stacks);
                 totalStacks += p.stacks;
                 totalValue += p.value;
             });
-
             document.getElementById("kpiAssocCount").textContent = totalCount;
             document.getElementById("kpiAssocSplit").textContent = `${takenCount} presi • ${pendingCount} da prendere`;
             document.getElementById("kpiAssocStacks").textContent = formatNumberIT(totalStacks);
             document.getElementById("kpiAssocGrams").textContent = `${(totalStacks * 64).toLocaleString("it-IT")} g totali (1 stack = 64g)`;
             document.getElementById("kpiAssocValue").textContent = `${totalValue.toLocaleString("it-IT")}$`;
-
             const uniqueAssoc = [...new Set(assocLoads.map(x => x.association))];
             document.getElementById("assocSuggestions").innerHTML = uniqueAssoc.map(a => `<option value="${a}">`).join("");
         }
@@ -1558,12 +731,10 @@
         function renderAssocLoads() {
             const container = document.getElementById("assocLoadsContainer");
             const list = getFilteredAssocLoads();
-
             if (list.length === 0) {
                 container.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Nessun carico associazione trovato.</div>`;
                 return;
             }
-
             container.innerHTML = "";
             list.forEach(item => {
                 const pricing = calculateAssocPricing(item.stacks);
@@ -1571,18 +742,14 @@
                 const qtyLabel = `${item.prefix ? item.prefix + " " : ""}${formatNumberIT(pricing.stacks)} stack ${subName.toLowerCase()}`;
                 const dateStr = formatDateIT(item.deadline);
                 const ev = getDeadlineEvaluation(item.deadline, item.taken);
-
                 let cardStateClass = item.taken ? "taken" : "pending";
                 let bannerHtml = "";
                 if (!item.taken && ev.state !== "none") {
-                    const bannerClass =
-                        ev.state === "expired" ? "time-expired" :
-                        ev.state === "expiring" ? "time-warn" : "time-ok";
+                    const bannerClass = ev.state === "expired" ? "time-expired" : ev.state === "expiring" ? "time-warn" : "time-ok";
                     if (ev.state === "expired") cardStateClass = "expired";
                     else if (ev.state === "expiring") cardStateClass = "expiring";
                     bannerHtml = `<div class="time-alert-banner ${bannerClass}">${ev.label}</div>`;
                 }
-
                 const card = document.createElement("div");
                 card.className = "load-card " + cardStateClass;
                 card.innerHTML = `
@@ -1597,36 +764,20 @@
                         <h3 class="assoc-name">${item.association}</h3>
                         <div class="qty-line">${qtyLabel}</div>
                     </div>
-
                     ${bannerHtml}
-
                     <div class="meta-box">
-                        <div class="meta-item">
-                            <span class="meta-k">Valore fascia</span>
-                            <span class="meta-v">${pricing.value.toLocaleString("it-IT")}$</span>
-                        </div>
-                        <div class="meta-item">
-                            <span class="meta-k">Scadenza</span>
-                            <span class="meta-v">${dateStr}</span>
-                        </div>
-                        <div class="meta-item">
-                            <span class="meta-k">Peso / Tariffa</span>
-                            <span class="meta-v">${pricing.grams.toLocaleString("it-IT")}g • ${formatNumberIT(pricing.rate)}$/g</span>
-                        </div>
-                        <div class="meta-item">
-                            <span class="meta-k">Preso da</span>
-                            <span class="meta-v mc-nick">${item.taken ? (item.takenBy || "Nick non indicato") : "—"}</span>
-                        </div>
+                        <div class="meta-item"><span class="meta-k">Valore fascia</span><span class="meta-v">${pricing.value.toLocaleString("it-IT")}$</span></div>
+                        <div class="meta-item"><span class="meta-k">Scadenza</span><span class="meta-v">${dateStr}</span></div>
+                        <div class="meta-item"><span class="meta-k">Peso / Tariffa</span><span class="meta-v">${pricing.grams.toLocaleString("it-IT")}g • ${formatNumberIT(pricing.rate)}$/g</span></div>
+                        <div class="meta-item"><span class="meta-k">Preso da</span><span class="meta-v mc-nick">${item.taken ? (item.takenBy || "Nick non indicato") : "—"}</span></div>
                     </div>
-
                     <div class="load-foot">
                         <button class="btn btn-beige" style="padding:6px 10px; font-size:11.5px;" onclick="copySingleAssocDiscord('${item.id}')">Copia Discord</button>
                         <div style="display:flex; gap:6px;">
                             <button class="btn" style="padding:6px 10px; font-size:11.5px;" onclick="startEditAssocLoad('${item.id}')">Modifica</button>
                             <button class="btn btn-danger" style="padding:6px 10px; font-size:11.5px;" onclick="deleteAssocLoad('${item.id}')">Elimina</button>
                         </div>
-                    </div>
-                `;
+                    </div>`;
                 container.appendChild(card);
             });
         }
@@ -1640,9 +791,7 @@
         function calculateCartelloPricing(stacks, price) {
             const s = Math.max(0, parseFloat(stacks) || 0);
             const pr = Math.max(0, parseFloat(price) || 0);
-            const grams = s * 64;
-            const value = Math.floor(grams * pr);
-            return { stacks: s, price: pr, grams, value };
+            return { stacks: s, price: pr, grams: s * 64, value: Math.floor(s * 64 * pr) };
         }
 
         function updateCartelloLiveCalc() {
@@ -1658,20 +807,11 @@
             const taken = document.getElementById("chkCartelloTaken").checked;
             const iso = document.getElementById("inpCartelloDeadline").value;
             const box = document.getElementById("cartelloDeadlineStatus");
-            if (taken || !iso) {
-                box.style.display = "none";
-                return;
-            }
+            if (taken || !iso) { box.style.display = "none"; return; }
             const ev = getDeadlineEvaluation(iso, false);
-            if (ev.state === "none") {
-                box.style.display = "none";
-                return;
-            }
+            if (ev.state === "none") { box.style.display = "none"; return; }
             box.style.display = "flex";
-            box.className = "time-alert-banner " + (
-                ev.state === "expired" ? "time-expired" :
-                ev.state === "expiring" ? "time-warn" : "time-ok"
-            );
+            box.className = "time-alert-banner " + (ev.state === "expired" ? "time-expired" : ev.state === "expiring" ? "time-warn" : "time-ok");
             box.innerHTML = `<span>${ev.label}</span><span>${formatDateIT(iso)}</span>`;
         }
 
@@ -1697,26 +837,15 @@
             const deadline = normalizeDateISO(document.getElementById("inpCartelloDeadline").value);
             const taken = document.getElementById("chkCartelloTaken").checked;
             const takenBy = taken ? document.getElementById("inpCartelloTakenBy").value.trim() : "";
-
-            if (!deadline) {
-                toast("Seleziona una data valida");
-                return;
-            }
+            if (!deadline) { toast("Seleziona una data valida"); return; }
 
             if (editingCartelloId) {
-                cartelloLoads = cartelloLoads.map(item => item.id === editingCartelloId ? {
-                    ...item, cartello, stacks, price, substance, deadline, taken, takenBy
-                } : item);
+                cartelloLoads = cartelloLoads.map(item => item.id === editingCartelloId ? { ...item, cartello, stacks, price, substance, deadline, taken, takenBy } : item);
                 toast(`Carico ${cartello} aggiornato`);
             } else {
-                cartelloLoads.unshift({
-                    id: "cartello_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-                    cartello, stacks, price, substance, deadline, taken, takenBy,
-                    createdAt: Date.now()
-                });
+                cartelloLoads.unshift({ id: "cartello_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), cartello, stacks, price, substance, deadline, taken, takenBy, createdAt: Date.now() });
                 toast(`Nuovo carico aggiunto per ${cartello}`);
             }
-
             saveCartelloToStorage();
             resetCartelloForm();
             renderCartelloAll();
@@ -1729,7 +858,6 @@
             document.getElementById("cartelloFormTitle").textContent = "Modifica Carico Cartello";
             document.getElementById("cartelloCancelBtn").style.display = "inline-flex";
             document.getElementById("cartelloSubmitBtn").textContent = "Aggiorna Carico Cartello";
-
             document.getElementById("inpCartello").value = normalizeCartello(item.cartello);
             document.getElementById("inpCartelloStacks").value = item.stacks;
             document.getElementById("inpCartelloPrice").value = item.price;
@@ -1738,7 +866,6 @@
             document.getElementById("chkCartelloTaken").checked = !!item.taken;
             document.getElementById("cartelloTakenByWrap").style.display = item.taken ? "block" : "none";
             document.getElementById("inpCartelloTakenBy").value = item.takenBy || "";
-
             updateCartelloLiveCalc();
             updateCartelloDeadlinePreview();
             window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1749,7 +876,6 @@
             document.getElementById("cartelloFormTitle").textContent = "Nuovo Carico Cartello";
             document.getElementById("cartelloCancelBtn").style.display = "none";
             document.getElementById("cartelloSubmitBtn").textContent = "Salva Carico Cartello";
-
             document.getElementById("inpCartello").value = "Cartello 1";
             document.getElementById("inpCartelloStacks").value = "80";
             document.getElementById("inpCartelloPrice").value = "11.5";
@@ -1772,118 +898,82 @@
 
         function setCartelloGroupFilter(group) {
             currentCartelloGroupFilter = group;
-            document.querySelectorAll("#cartelloGroupFilters .pill").forEach(btn => {
-                btn.classList.toggle("active", btn.dataset.cartello === group);
-            });
+            document.querySelectorAll("#cartelloGroupFilters .pill").forEach(btn => btn.classList.toggle("active", btn.dataset.cartello === group));
             renderCartelloLoads();
         }
 
         function setCartelloStatusFilter(status) {
             currentCartelloStatusFilter = status;
-            document.querySelectorAll("#cartelloStatusFilters .pill").forEach(btn => {
-                btn.classList.toggle("active", btn.dataset.cstatus === status);
-            });
+            document.querySelectorAll("#cartelloStatusFilters .pill").forEach(btn => btn.classList.toggle("active", btn.dataset.cstatus === status));
             renderCartelloLoads();
         }
 
         function getFilteredCartelloLoads() {
             const q = document.getElementById("searchCartello").value.trim().toLowerCase();
             const sort = document.getElementById("sortCartello").value;
-
             const filtered = cartelloLoads.filter(item => {
                 const normCart = normalizeCartello(item.cartello);
                 if (currentCartelloGroupFilter !== "all" && normCart !== currentCartelloGroupFilter) return false;
                 if (currentCartelloStatusFilter === "taken" && !item.taken) return false;
                 if (currentCartelloStatusFilter === "pending" && item.taken) return false;
                 if (!q) return true;
-                const meta = getCartelloMeta(normCart);
                 return (
-                    normCart.toLowerCase().includes(q) ||
-                    meta.colorLabel.toLowerCase().includes(q) ||
+                    (item.cartello || "").toLowerCase().includes(q) ||
+                    (item.substance || "").toLowerCase().includes(q) ||
                     (item.takenBy || "").toLowerCase().includes(q) ||
-                    formatDateIT(item.deadline).toLowerCase().includes(q) ||
-                    (item.substance || "").toLowerCase().includes(q)
+                    formatDateIT(item.deadline).toLowerCase().includes(q)
                 );
             });
-
             filtered.sort((a, b) => {
                 if (sort === "deadline_asc") return normalizeDateISO(a.deadline).localeCompare(normalizeDateISO(b.deadline));
                 if (sort === "stacks_desc") return (parseFloat(b.stacks) || 0) - (parseFloat(a.stacks) || 0);
                 if (sort === "value_desc") return calculateCartelloPricing(b.stacks, b.price).value - calculateCartelloPricing(a.stacks, a.price).value;
                 return (b.createdAt || 0) - (a.createdAt || 0);
             });
-
             return filtered;
         }
 
-        // Formato esatto richiesto:
-        // `Cartello 1`
-        //
-        // [ ❔ ] 80 stack cannabis; prezzo stabilito 11,5 ; scadenza 10/12/2026
-        //
-        // #caricocartello
         function formatCartelloDiscordBlock(item) {
             const meta = getCartelloMeta(item.cartello);
             const icon = item.taken ? "✅" : "❔";
             const subLower = normalizeSubstance(item.substance).toLowerCase();
-            const stacksStr = formatNumberIT(parseFloat(item.stacks) || 0);
-            const priceStr = formatNumberIT(parseFloat(item.price) || 0);
+            const qtyText = `${formatNumberIT(item.stacks)} stack ${subLower}`;
             const dateStr = formatDateIT(item.deadline);
             const ev = getDeadlineEvaluation(item.deadline, item.taken);
-
-            let line = `[ ${icon} ] ${stacksStr} stack ${subLower}; prezzo stabilito ${priceStr} ; scadenza ${dateStr}`;
-            if (!item.taken && ev.state !== "none") {
-                line += ` (${ev.label})`;
-            }
-
-            const lines = [
-                `\`${meta.name}\``,
-                "",
-                line
-            ];
-            if (item.taken && item.takenBy) {
-                lines.push("", `Preso da ${item.takenBy}`);
-            }
-            lines.push("", "#caricocartello");
+            let line = `[ ${icon} ] ${meta.name} (${meta.colorLabel}): ${qtyText} ; scadenza ${dateStr}`;
+            if (!item.taken && ev.state !== "none") line += ` (${ev.label})`;
+            const lines = ["`Carichi stupefacenti`", "", line];
+            if (item.taken && item.takenBy) lines.push("", `Preso da ${item.takenBy}`);
+            lines.push("#caricodroga");
             return lines.join("\n");
         }
 
         function copySingleCartelloDiscord(id) {
             const item = cartelloLoads.find(x => x.id === id);
             if (!item) return;
-            navigator.clipboard.writeText(formatCartelloDiscordBlock(item)).then(() => {
-                toast(`Formato Discord copiato (${getCartelloMeta(item.cartello).name})`);
-            });
+            navigator.clipboard.writeText(formatCartelloDiscordBlock(item)).then(() => toast(`Formato Discord copiato (${item.cartello})`));
         }
 
         function copyFilteredCartelloDiscord() {
             const list = getFilteredCartelloLoads();
-            if (list.length === 0) {
-                toast("Nessun carico cartello da copiare");
-                return;
-            }
-            navigator.clipboard.writeText(list.map(formatCartelloDiscordBlock).join("\n-----------------\n")).then(() => {
-                toast(`Copiati ${list.length} carichi cartello`);
-            });
+            if (list.length === 0) { toast("Nessun carico da copiare"); return; }
+            navigator.clipboard.writeText(list.map(formatCartelloDiscordBlock).join("\n-----------------\n")).then(() => toast(`Copiati ${list.length} carichi cartello`));
         }
 
         function updateCartelloKPIs() {
             const totalCount = cartelloLoads.length;
-            const c1Count = cartelloLoads.filter(x => normalizeCartello(x.cartello) === "Cartello 1").length;
-            const c2Count = cartelloLoads.filter(x => normalizeCartello(x.cartello) === "Cartello 2").length;
             const takenCount = cartelloLoads.filter(x => x.taken).length;
             const pendingCount = totalCount - takenCount;
-
-            let totalStacks = 0;
-            let totalValue = 0;
+            let totalStacks = 0, totalValue = 0, cartello1Count = 0, cartello2Count = 0;
             cartelloLoads.forEach(item => {
                 const p = calculateCartelloPricing(item.stacks, item.price);
                 totalStacks += p.stacks;
                 totalValue += p.value;
+                if (normalizeCartello(item.cartello) === "Cartello 1") cartello1Count++;
+                else cartello2Count++;
             });
-
             document.getElementById("kpiCartelloCount").textContent = totalCount;
-            document.getElementById("kpiCartelloSplit").textContent = `${c1Count} Cartello 1 (Verde) • ${c2Count} Cartello 2 (Rosso)`;
+            document.getElementById("kpiCartelloSplit").textContent = `${cartello1Count} Cartello 1 (Verde) • ${cartello2Count} Cartello 2 (Rosso)`;
             document.getElementById("kpiCartelloStacks").textContent = formatNumberIT(totalStacks);
             document.getElementById("kpiCartelloGrams").textContent = `${(totalStacks * 64).toLocaleString("it-IT")} g totali (1 stack = 64g)`;
             document.getElementById("kpiCartelloValue").textContent = `${totalValue.toLocaleString("it-IT")}$`;
@@ -1893,32 +983,26 @@
         function renderCartelloLoads() {
             const container = document.getElementById("cartelloLoadsContainer");
             const list = getFilteredCartelloLoads();
-
             if (list.length === 0) {
-                container.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Nessun carico cartello trovato con i filtri attuali.</div>`;
+                container.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Nessun carico cartello trovato.</div>`;
                 return;
             }
-
             container.innerHTML = "";
             list.forEach(item => {
-                const meta = getCartelloMeta(item.cartello);
                 const pricing = calculateCartelloPricing(item.stacks, item.price);
+                const meta = getCartelloMeta(item.cartello);
                 const subName = normalizeSubstance(item.substance);
                 const qtyLabel = `${formatNumberIT(pricing.stacks)} stack ${subName.toLowerCase()}`;
                 const dateStr = formatDateIT(item.deadline);
                 const ev = getDeadlineEvaluation(item.deadline, item.taken);
-
                 let cardStateClass = item.taken ? "taken" : "pending";
                 let bannerHtml = "";
                 if (!item.taken && ev.state !== "none") {
-                    const bannerClass =
-                        ev.state === "expired" ? "time-expired" :
-                        ev.state === "expiring" ? "time-warn" : "time-ok";
+                    const bannerClass = ev.state === "expired" ? "time-expired" : ev.state === "expiring" ? "time-warn" : "time-ok";
                     if (ev.state === "expired") cardStateClass = "expired";
                     else if (ev.state === "expiring") cardStateClass = "expiring";
                     bannerHtml = `<div class="time-alert-banner ${bannerClass}">${ev.label}</div>`;
                 }
-
                 const card = document.createElement("div");
                 card.className = "load-card " + cardStateClass;
                 card.innerHTML = `
@@ -1928,49 +1012,25 @@
                                 <span>[ ${item.taken ? "✅" : "❔"} ]</span>
                                 <span>${item.taken ? "Preso" : "In attesa"}</span>
                             </button>
-                            <span class="cartello-badge ${meta.colorClass}">
-                                <span class="color-dot ${meta.colorClass}"></span>
-                                <span>${meta.name} (${meta.colorLabel})</span>
-                            </span>
+                            <span class="cartello-badge ${meta.colorClass}"><span class="color-dot ${meta.colorClass}"></span>${meta.name} (${meta.colorLabel})</span>
                         </div>
-
-                        <h3 class="assoc-name">${meta.name} — ${subName}</h3>
-                        <div class="qty-line">${qtyLabel} • prezzo stabilito ${formatNumberIT(pricing.price)}</div>
+                        <h3 class="assoc-name">${meta.name}</h3>
+                        <div class="qty-line">${qtyLabel}</div>
                     </div>
-
                     ${bannerHtml}
-
                     <div class="meta-box">
-                        <div class="meta-item">
-                            <span class="meta-k">Valore totale</span>
-                            <span class="meta-v">${pricing.value.toLocaleString("it-IT")}$</span>
-                        </div>
-                        <div class="meta-item">
-                            <span class="meta-k">Prezzo stabilito</span>
-                            <span class="meta-v">${formatNumberIT(pricing.price)}$/g</span>
-                        </div>
-                        <div class="meta-item">
-                            <span class="meta-k">Scadenza</span>
-                            <span class="meta-v">${dateStr}</span>
-                        </div>
-                        <div class="meta-item">
-                            <span class="meta-k">Peso</span>
-                            <span class="meta-v">${pricing.grams.toLocaleString("it-IT")}g</span>
-                        </div>
-                        <div class="meta-item">
-                            <span class="meta-k">Preso da</span>
-                            <span class="meta-v mc-nick">${item.taken ? (item.takenBy || "Nick non indicato") : "—"}</span>
-                        </div>
+                        <div class="meta-item"><span class="meta-k">Valore</span><span class="meta-v">${pricing.value.toLocaleString("it-IT")}$</span></div>
+                        <div class="meta-item"><span class="meta-k">Scadenza</span><span class="meta-v">${dateStr}</span></div>
+                        <div class="meta-item"><span class="meta-k">Peso / Prezzo</span><span class="meta-v">${pricing.grams.toLocaleString("it-IT")}g • ${formatNumberIT(pricing.price)}$/g</span></div>
+                        <div class="meta-item"><span class="meta-k">Preso da</span><span class="meta-v mc-nick">${item.taken ? (item.takenBy || "Nick non indicato") : "—"}</span></div>
                     </div>
-
                     <div class="load-foot">
                         <button class="btn btn-beige" style="padding:6px 10px; font-size:11.5px;" onclick="copySingleCartelloDiscord('${item.id}')">Copia Discord</button>
                         <div style="display:flex; gap:6px;">
                             <button class="btn" style="padding:6px 10px; font-size:11.5px;" onclick="startEditCartelloLoad('${item.id}')">Modifica</button>
                             <button class="btn btn-danger" style="padding:6px 10px; font-size:11.5px;" onclick="deleteCartelloLoad('${item.id}')">Elimina</button>
                         </div>
-                    </div>
-                `;
+                    </div>`;
                 container.appendChild(card);
             });
         }
@@ -1980,77 +1040,86 @@
             renderCartelloLoads();
         }
 
-        // ==================== MODAL RITIRO ====================
+        // ==================== MODALE RITIRO ====================
         function openToggleModal(type, id) {
-            const list = type === "cartello" ? cartelloLoads : assocLoads;
-            const target = list.find(x => x.id === id);
-            if (!target) return;
-
-            if (!target.taken) {
-                pendingModalTarget = { type, id };
-                const labelDesc = type === "cartello"
-                    ? `${getCartelloMeta(target.cartello).name} (${formatNumberIT(target.stacks)} stack ${target.substance}, prezzo ${formatNumberIT(target.price)})`
-                    : `${target.association} (${formatNumberIT(target.stacks)} stack ${target.substance})`;
-                document.getElementById("nickModalDesc").textContent = labelDesc;
-                const nickInp = document.getElementById("modalNickInput");
-                nickInp.value = target.takenBy || "";
-                document.getElementById("nickModal").classList.add("open");
-                setTimeout(() => nickInp.focus(), 50);
-            } else {
-                target.taken = false;
-                target.takenBy = "";
-                if (type === "cartello") {
-                    saveCartelloToStorage();
-                    renderCartelloAll();
-                } else {
+            pendingModalTarget = { type, id };
+            let item, desc;
+            if (type === "assoc") {
+                item = assocLoads.find(x => x.id === id);
+                if (!item) { pendingModalTarget = null; return; }
+                if (item.taken) {
+                    item.taken = false;
+                    item.takenBy = "";
                     saveAssocToStorage();
                     renderAssocAll();
+                    toast(`Carico ${item.association} segnato come in attesa`);
+                    pendingModalTarget = null;
+                    return;
                 }
-                toast("Segnato come IN ATTESA (❔)");
+                desc = `Associazione: ${item.association} — ${formatNumberIT(item.stacks)} stack ${normalizeSubstance(item.substance).toLowerCase()}`;
+            } else {
+                item = cartelloLoads.find(x => x.id === id);
+                if (!item) { pendingModalTarget = null; return; }
+                if (item.taken) {
+                    item.taken = false;
+                    item.takenBy = "";
+                    saveCartelloToStorage();
+                    renderCartelloAll();
+                    toast(`Carico ${item.cartello} segnato come in attesa`);
+                    pendingModalTarget = null;
+                    return;
+                }
+                const meta = getCartelloMeta(item.cartello);
+                desc = `${meta.name} (${meta.colorLabel}) — ${formatNumberIT(item.stacks)} stack ${normalizeSubstance(item.substance).toLowerCase()}`;
             }
+            document.getElementById("nickModalDesc").textContent = desc;
+            document.getElementById("modalNickInput").value = "";
+            document.getElementById("nickModal").classList.add("open");
+            setTimeout(() => document.getElementById("modalNickInput").focus(), 100);
         }
 
         function closeNickModal() {
-            pendingModalTarget = null;
             document.getElementById("nickModal").classList.remove("open");
+            pendingModalTarget = null;
         }
 
         function confirmNickModal() {
             if (!pendingModalTarget) return;
-            const { type, id } = pendingModalTarget;
-            const list = type === "cartello" ? cartelloLoads : assocLoads;
-            const target = list.find(x => x.id === id);
             const nick = document.getElementById("modalNickInput").value.trim();
-
-            if (target) {
-                target.taken = true;
-                target.takenBy = nick;
-                if (type === "cartello") {
-                    saveCartelloToStorage();
-                    renderCartelloAll();
-                } else {
+            const { type, id } = pendingModalTarget;
+            if (type === "assoc") {
+                const item = assocLoads.find(x => x.id === id);
+                if (item) {
+                    item.taken = true;
+                    item.takenBy = nick;
                     saveAssocToStorage();
                     renderAssocAll();
+                    toast(`Carico ${item.association} segnato come preso`);
                 }
-                toast(`Preso da ${nick || "Nick non indicato"} (✅)`);
+            } else {
+                const item = cartelloLoads.find(x => x.id === id);
+                if (item) {
+                    item.taken = true;
+                    item.takenBy = nick;
+                    saveCartelloToStorage();
+                    renderCartelloAll();
+                    toast(`Carico ${item.cartello} segnato come preso`);
+                }
             }
             closeNickModal();
         }
 
-        // ==================== IMPORT / EXPORT ====================
+        // ==================== EXPORT / IMPORT ====================
         function exportAllData() {
-            const payload = {
-                associazioni: assocLoads,
-                cartelli: cartelloLoads
-            };
-            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+            const data = { assocLoads, cartelloLoads, exportedAt: new Date().toISOString() };
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
             a.href = url;
-            a.download = "carichi-madrazo-rp.json";
+            a.download = `madrazo-carichi-${new Date().toISOString().slice(0, 10)}.json`;
             a.click();
             URL.revokeObjectURL(url);
-            toast("Database completo esportato");
+            toast("Dati esportati");
         }
 
         function importAllData(ev) {
@@ -2060,56 +1129,38 @@
             reader.onload = () => {
                 try {
                     const data = JSON.parse(reader.result);
-                    if (Array.isArray(data)) {
-                        assocLoads = data.map(x => ({
+                    if (data.assocLoads && Array.isArray(data.assocLoads)) {
+                        assocLoads = data.assocLoads.map(x => ({
                             ...x,
                             substance: normalizeSubstance(x.substance),
                             deadline: normalizeDateISO(x.deadline) || "2026-12-15"
                         }));
                         saveAssocToStorage();
-                    } else if (data && typeof data === "object") {
-                        if (Array.isArray(data.associazioni)) {
-                            assocLoads = data.associazioni.map(x => ({
-                                ...x,
-                                substance: normalizeSubstance(x.substance),
-                                deadline: normalizeDateISO(x.deadline) || "2026-12-15"
-                            }));
-                            saveAssocToStorage();
-                        }
-                        if (Array.isArray(data.cartelli)) {
-                            cartelloLoads = data.cartelli.map(x => ({
-                                ...x,
-                                cartello: normalizeCartello(x.cartello),
-                                price: Math.max(0, parseFloat(x.price) || 11.5),
-                                substance: normalizeSubstance(x.substance),
-                                deadline: normalizeDateISO(x.deadline) || "2026-12-10"
-                            }));
-                            saveCartelloToStorage();
-                        }
-                    } else {
-                        throw new Error();
+                    }
+                    if (data.cartelloLoads && Array.isArray(data.cartelloLoads)) {
+                        cartelloLoads = data.cartelloLoads.map(x => ({
+                            ...x,
+                            cartello: normalizeCartello(x.cartello),
+                            price: Math.max(0, parseFloat(x.price) || 11.5),
+                            substance: normalizeSubstance(x.substance),
+                            deadline: normalizeDateISO(x.deadline) || "2026-12-10"
+                        }));
+                        saveCartelloToStorage();
                     }
                     renderAssocAll();
                     renderCartelloAll();
-                    toast("Database carichi importato");
-                } catch {
-                    toast("File JSON non valido");
-                }
+                    toast("Dati importati");
+                } catch { toast("File JSON non valido"); }
             };
             reader.readAsText(file);
             ev.target.value = "";
         }
 
-        assocLoads = loadAssocFromStorage();
-        cartelloLoads = loadCartelloFromStorage();
-
-        updateAssocLiveCalc();
-        updateAssocDeadlinePreview();
+        // ===== INIT =====
         renderAssocAll();
-
-        updateCartelloLiveCalc();
-        updateCartelloDeadlinePreview();
         renderCartelloAll();
+        resetAssocForm();
+        resetCartelloForm();
     </script>
 </body>
 </html>
