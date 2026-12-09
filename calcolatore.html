@@ -1,0 +1,1682 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MADRAZO // Calcolatore Arsenale</title>
+    <style>
+        :root {
+            --bg: #080808;
+            --surface: #111110;
+            --surface-2: #181816;
+            --surface-3: #22211e;
+            --milk: #f7f4eb;
+            --offwhite: #e5dfd1;
+            --beige: #cfc4ad;
+            --beige-soft: rgba(207, 196, 173, 0.13);
+            --muted: #9a9386;
+            --border: rgba(229, 223, 209, 0.14);
+            --border-strong: rgba(247, 244, 235, 0.34);
+            --danger: #e07a7a;
+            --radius: 15px;
+            --ease: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            caret-color: transparent;
+        }
+
+        input[type="text"],
+        input[type="number"] {
+            caret-color: var(--milk);
+            user-select: text;
+        }
+
+        body {
+            margin: 0;
+            padding: 24px 18px 80px;
+            font-family: Inter, 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background:
+                radial-gradient(950px 480px at 85% -8%, rgba(247, 244, 235, 0.08), transparent 60%),
+                radial-gradient(760px 440px at 12% -5%, rgba(207, 196, 173, 0.09), transparent 58%),
+                repeating-linear-gradient(
+                    0deg,
+                    rgba(247, 244, 235, 0.012) 0px,
+                    rgba(247, 244, 235, 0.012) 1px,
+                    transparent 1px,
+                    transparent 4px
+                ),
+                var(--bg);
+            color: var(--milk);
+            -webkit-font-smoothing: antialiased;
+            user-select: none;
+            overflow-x: hidden;
+        }
+
+        .ambient-sweep {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background: linear-gradient(115deg, transparent 35%, rgba(247, 244, 235, 0.025) 50%, transparent 65%);
+            background-size: 240% 240%;
+            animation: sweep 12s ease-in-out infinite;
+        }
+
+        @keyframes sweep {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        @keyframes riseIn {
+            from { opacity: 0; transform: translateY(14px) scale(0.99); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @keyframes subtleBreath {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(247, 244, 235, 0.25); }
+            50% { box-shadow: 0 0 0 7px rgba(247, 244, 235, 0); }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1240px;
+            margin: 0 auto;
+            animation: riseIn 0.55s var(--ease);
+        }
+
+        .topbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            padding-bottom: 18px;
+            margin-bottom: 22px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .crest {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: linear-gradient(145deg, rgba(247, 244, 235, 0.16), rgba(207, 196, 173, 0.06));
+            border: 1px solid var(--border-strong);
+            display: grid;
+            place-items: center;
+            font-weight: 900;
+            font-size: 16px;
+            color: var(--milk);
+        }
+
+        .brand h1 {
+            margin: 0;
+            font-size: 21px;
+            font-weight: 900;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+        }
+
+        .brand p {
+            margin: 2px 0 0;
+            font-size: 12.5px;
+            color: var(--muted);
+        }
+
+        .top-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            padding: 8px 13px;
+            border-radius: 9px;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--offwhite);
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            transition: all 0.18s var(--ease);
+        }
+
+        .nav-link:hover {
+            background: var(--surface-3);
+            border-color: var(--border-strong);
+            transform: translateY(-1px);
+        }
+
+        .nav-link.active {
+            background: var(--milk);
+            color: var(--bg);
+            border-color: var(--milk);
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--milk);
+            background: var(--beige-soft);
+            border: 1px solid var(--border-strong);
+            padding: 6px 12px;
+            border-radius: 999px;
+            animation: subtleBreath 3s infinite;
+        }
+
+        .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--milk);
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 365px 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        @media (max-width: 980px) {
+            .dashboard { grid-template-columns: 1fr; }
+        }
+
+        .card {
+            position: relative;
+            background: linear-gradient(180deg, rgba(24, 24, 22, 0.94), rgba(14, 14, 13, 0.98));
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.48);
+        }
+
+        .card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 16px;
+            right: 16px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(247, 244, 235, 0.36), transparent);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            gap: 8px;
+        }
+
+        .card-title {
+            margin: 0;
+            font-size: 11.5px;
+            font-weight: 850;
+            text-transform: uppercase;
+            letter-spacing: 1.1px;
+            color: var(--beige);
+        }
+
+        .btn {
+            background: var(--surface-2);
+            color: var(--offwhite);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 8px 13px;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.18s var(--ease);
+        }
+
+        .btn:hover {
+            background: var(--surface-3);
+            border-color: var(--border-strong);
+            transform: translateY(-1px);
+        }
+
+        .btn:active { transform: translateY(0) scale(0.98); }
+
+        .btn-milk {
+            background: var(--milk);
+            color: var(--bg);
+            border-color: var(--milk);
+            font-weight: 800;
+        }
+
+        .btn-milk:hover {
+            background: var(--offwhite);
+            border-color: var(--offwhite);
+        }
+
+        .btn-beige {
+            background: var(--beige-soft);
+            color: var(--milk);
+            border-color: var(--border-strong);
+        }
+
+        .btn-beige:hover, .btn-beige.active {
+            background: var(--surface-3);
+            border-color: var(--milk);
+        }
+
+        input[type="number"], input[type="text"] {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            color: var(--milk);
+            border-radius: 10px;
+            padding: 10px 13px;
+            font-size: 14px;
+            width: 100%;
+            outline: none;
+            transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+        }
+
+        input:focus {
+            border-color: var(--milk);
+            box-shadow: 0 0 0 3px rgba(247, 244, 235, 0.12);
+        }
+
+        .stack-control {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .stack-stepper {
+            width: 38px;
+            height: 42px;
+            border-radius: 10px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            color: var(--milk);
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .stack-stepper:hover { border-color: var(--border-strong); background: var(--surface-3); }
+
+        .stack-input-big {
+            font-size: 20px !important;
+            font-weight: 850;
+            text-align: center;
+            height: 42px;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--milk);
+            cursor: pointer;
+            margin: 6px 0 12px;
+        }
+
+        .quick-stacks {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        .q-pill {
+            flex: 1;
+            min-width: 46px;
+            padding: 5px 8px;
+            border-radius: 7px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.16s var(--ease);
+        }
+
+        .q-pill:hover { color: var(--milk); border-color: var(--border-strong); transform: translateY(-1px); }
+
+        .tiers {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+
+        .tier-box {
+            padding: 8px 6px;
+            border-radius: 9px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            text-align: center;
+            transition: all 0.22s var(--ease);
+        }
+
+        .tier-box.active {
+            background: var(--beige-soft);
+            border-color: var(--milk);
+        }
+
+        .tier-box strong { display: block; font-size: 13.5px; color: var(--milk); }
+        .tier-box span { font-size: 10.5px; color: var(--muted); }
+
+        .budget-card {
+            background: linear-gradient(155deg, rgba(24, 24, 22, 0.96), rgba(9, 9, 9, 0.98));
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px;
+        }
+
+        .stat-line {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12.5px;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        .stat-line strong { color: var(--offwhite); }
+
+        .total-line {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed var(--border-strong);
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+        }
+
+        .total-line span { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+
+        .total-amount {
+            font-size: 26px;
+            font-weight: 900;
+            color: var(--milk);
+            letter-spacing: -0.5px;
+        }
+
+        .presets-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 12px;
+            border-radius: 999px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            color: var(--offwhite);
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.18s var(--ease);
+        }
+
+        .chip:hover { border-color: var(--border-strong); background: var(--surface-3); transform: translateY(-1px); }
+        .chip.active { background: var(--milk); border-color: var(--milk); color: var(--bg); font-weight: 800; }
+
+        .chip-badge {
+            background: rgba(128, 128, 128, 0.22);
+            font-size: 11px;
+            padding: 1px 7px;
+            border-radius: 999px;
+        }
+
+        .chip-del {
+            opacity: 0.65;
+            font-size: 14px;
+            line-height: 1;
+            padding-left: 2px;
+        }
+
+        .chip-del:hover { opacity: 1; color: var(--danger); }
+
+        .save-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .save-group input { flex: 1; min-width: 180px; }
+
+        .catalog-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 6px 11px;
+            border-radius: 8px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .tab:hover { color: var(--milk); border-color: var(--border-strong); }
+        .tab.active { background: var(--beige-soft); border-color: var(--milk); color: var(--milk); }
+
+        .search-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .search-row input { flex: 1; min-width: 210px; }
+
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+            gap: 10px;
+            max-height: 460px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .items-grid::-webkit-scrollbar { width: 6px; }
+        .items-grid::-webkit-scrollbar-thumb { background: var(--surface-3); border-radius: 999px; }
+
+        .item-tile {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            padding: 10px 12px;
+            transition: all 0.18s var(--ease);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .item-tile:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+
+        .item-tile.active {
+            background: linear-gradient(145deg, rgba(247, 244, 235, 0.12), rgba(24, 24, 22, 0.96));
+            border-color: var(--milk);
+        }
+
+        .item-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .item-info {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-width: 0;
+        }
+
+        .item-info input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--milk);
+            cursor: pointer;
+            margin: 0;
+            flex-shrink: 0;
+        }
+
+        .item-title {
+            font-size: 13px;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: var(--milk);
+        }
+
+        .item-sub { font-size: 11px; color: var(--muted); }
+
+        .item-cost {
+            font-size: 12.5px;
+            font-weight: 800;
+            color: var(--beige);
+            white-space: nowrap;
+        }
+
+        .item-limits {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            padding-top: 7px;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .limit-group { display: flex; align-items: center; gap: 4px; }
+
+        .limit-input {
+            width: 46px !important;
+            padding: 3px 5px !important;
+            font-size: 11.5px !important;
+            text-align: center;
+            border-radius: 6px !important;
+            background: var(--surface) !important;
+        }
+
+        .results-wrap { margin-top: 24px; }
+
+        .results-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
+            gap: 16px;
+        }
+
+        .combo-card {
+            position: relative;
+            background: linear-gradient(180deg, rgba(24, 24, 22, 0.95), rgba(13, 13, 12, 0.98));
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.24s var(--ease), border-color 0.24s var(--ease), box-shadow 0.24s var(--ease);
+            animation: riseIn 0.3s var(--ease);
+        }
+
+        .combo-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--border-strong);
+            box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
+        }
+
+        .combo-card.featured {
+            border-color: var(--border-strong);
+        }
+
+        .combo-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .combo-opt {
+            font-size: 11px;
+            font-weight: 850;
+            text-transform: uppercase;
+            letter-spacing: 0.9px;
+            color: var(--beige);
+        }
+
+        .combo-name { margin: 2px 0 0; font-size: 16px; font-weight: 850; color: var(--milk); }
+
+        .pill-tag {
+            font-size: 10.5px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            color: var(--offwhite);
+            white-space: nowrap;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 5px;
+            background: var(--surface-2);
+            border-radius: 999px;
+            overflow: hidden;
+            margin: 8px 0 12px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--beige), var(--milk));
+            border-radius: 999px;
+            transition: width 0.35s var(--ease);
+        }
+
+        .combo-items {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 14px;
+            max-height: 240px;
+            overflow-y: auto;
+        }
+
+        .combo-items li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 13px;
+        }
+
+        .combo-items li:last-child { border-bottom: none; }
+
+        .qty-tag {
+            display: inline-block;
+            min-width: 28px;
+            font-weight: 850;
+            color: var(--milk);
+        }
+
+        .combo-foot {
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .foot-nums { font-size: 12.5px; line-height: 1.4; }
+        .rem-ok { color: var(--milk); font-weight: 700; }
+        .rem-mid { color: var(--beige); font-weight: 700; }
+        .rem-high { color: var(--danger); font-weight: 700; }
+
+        .manual-step { display: inline-flex; align-items: center; gap: 5px; }
+
+        .mini-step {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            color: var(--milk);
+            font-weight: 800;
+            cursor: pointer;
+            line-height: 1;
+            padding: 0;
+        }
+
+        .mini-step:hover { border-color: var(--milk); background: var(--surface-3); }
+
+        .toast {
+            position: fixed;
+            bottom: 22px;
+            right: 22px;
+            background: var(--surface-3);
+            border: 1px solid var(--milk);
+            color: var(--milk);
+            padding: 11px 16px;
+            border-radius: 11px;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+            opacity: 0;
+            transform: translateY(12px);
+            transition: all 0.22s var(--ease);
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        .toast.show { opacity: 1; transform: translateY(0); }
+    </style>
+</head>
+<body>
+    <div class="ambient-sweep"></div>
+    <div class="container">
+        <header class="topbar">
+            <div class="brand">
+                <div class="crest">M</div>
+                <div>
+                    <h1>Madrazo // Arsenale & Scambi</h1>
+                    <p>Calcolo fasce carico, selezioni per fazione, randomizzazione ordinata e manuale</p>
+                </div>
+            </div>
+            <div class="top-actions">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="calcolatore.html" class="nav-link active">Calcolatore Arsenale</a>
+                <a href="carichi-associazioni.html" class="nav-link">Database Carichi</a>
+                <span class="status-badge" id="modeBadge"><span class="dot"></span> <span id="modeBadgeText">Motore Attivo</span></span>
+            </div>
+        </header>
+
+        <div class="dashboard">
+            <div style="display:flex; flex-direction:column; gap:20px;">
+                <section class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Carico & Valore</h2>
+                        <span style="font-size:11.5px; color:var(--muted);">1 stack = 64g</span>
+                    </div>
+
+                    <div class="stack-control">
+                        <button class="stack-stepper" onclick="changeStacks(-1)">−</button>
+                        <input type="number" id="stacksInput" class="stack-input-big" value="80" min="0" oninput="onStackInput()">
+                        <button class="stack-stepper" onclick="changeStacks(1)">+</button>
+                    </div>
+
+                    <input type="range" id="stacksSlider" min="0" max="250" value="80" oninput="onSliderInput()">
+
+                    <div class="quick-stacks">
+                        <div class="q-pill" onclick="setStacks(40)">40</div>
+                        <div class="q-pill" onclick="setStacks(80)">80</div>
+                        <div class="q-pill" onclick="setStacks(81)">81</div>
+                        <div class="q-pill" onclick="setStacks(120)">120</div>
+                        <div class="q-pill" onclick="setStacks(140)">140</div>
+                        <div class="q-pill" onclick="setStacks(141)">141</div>
+                    </div>
+
+                    <div class="tiers">
+                        <div class="tier-box" id="tier1">
+                            <strong>10$/g</strong>
+                            <span>0 – 80 stack</span>
+                        </div>
+                        <div class="tier-box" id="tier2">
+                            <strong>10,5$/g</strong>
+                            <span>Over 80</span>
+                        </div>
+                        <div class="tier-box" id="tier3">
+                            <strong>11$/g</strong>
+                            <span>Over 140</span>
+                        </div>
+                    </div>
+
+                    <div class="budget-card">
+                        <div class="stat-line">
+                            <span>Peso netto</span>
+                            <strong id="gramsDisplay">5.120 g</strong>
+                        </div>
+                        <div class="stat-line">
+                            <span>Tariffa fascia</span>
+                            <strong id="rateDisplay">10$/g</strong>
+                        </div>
+                        <div class="total-line">
+                            <span>Budget Scambio</span>
+                            <span class="total-amount" id="budgetDisplay">51.200$</span>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Fazioni & Liste Custom</h2>
+                        <span id="presetCountLabel" style="font-size:11.5px; color:var(--muted);"></span>
+                    </div>
+
+                    <div class="presets-bar" id="presetsContainer"></div>
+
+                    <div class="save-group">
+                        <input type="text" id="newPresetName" placeholder="Nome fazione (es. Groove, Ballas...)" onkeydown="if(event.key==='Enter') saveCurrentPreset()">
+                        <button class="btn btn-milk" onclick="saveCurrentPreset()">Salva</button>
+                    </div>
+
+                    <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+                        <button class="btn" onclick="exportPresets()">Esporta JSON</button>
+                        <button class="btn" onclick="document.getElementById('importInput').click()">Importa JSON</button>
+                        <input type="file" id="importInput" accept=".json" style="display:none" onchange="importPresets(event)">
+                    </div>
+                </section>
+            </div>
+
+            <section class="card">
+                <div class="catalog-toolbar">
+                    <h2 class="card-title" style="margin:0;">Listino & Vincoli Quantità</h2>
+                    <div class="tabs" id="categoryTabs"></div>
+                </div>
+
+                <div class="search-row">
+                    <input type="text" id="searchBox" placeholder="Cerca arma, calibro o categoria..." oninput="renderCatalog()">
+                    <button class="btn" onclick="selectAll(true)">Tutte</button>
+                    <button class="btn" onclick="selectAll(false)">Nessuna</button>
+                    <button class="btn" onclick="resetLimits()">Reset Limiti</button>
+                </div>
+
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:12px; color:var(--muted);">
+                    <span>Imposta <strong>Min</strong> o <strong>Max</strong> sugli articoli attivi per vincolare le combo</span>
+                    <strong id="selectedCountText" style="color:var(--offwhite);"></strong>
+                </div>
+
+                <div class="items-grid" id="catalogGrid"></div>
+            </section>
+        </div>
+
+        <section class="results-wrap">
+            <div class="results-header">
+                <h2 class="card-title" style="font-size:13px; color:var(--milk);">Combinazioni (Opzione 1 • Opzione 2 • Opzione 3)</h2>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button class="btn btn-beige" id="randomBtn" onclick="triggerRandomize()">Randomizza</button>
+                    <button class="btn" id="optModeBtn" onclick="disableRandomMode()" style="display:none;">Modalità Ottimizzata</button>
+                    <button class="btn btn-milk" onclick="copyAllOptions()">Copia Tutte le Opzioni</button>
+                </div>
+            </div>
+            <div class="results-grid" id="resultsGrid"></div>
+        </section>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const STORAGE_KEY = "rp_madrazo_arsenal_v1";
+
+        const CATALOG = [
+            { id: "springfield_xdm", cat: "Pistole", name: "Springfield XD(M)", price: 6568 },
+            { id: "revolver", cat: "Pistole", name: "Revolver", price: 6082 },
+            { id: "f_pistol", cat: "Pistole", name: "F-Pistol", price: 5402 },
+            { id: "springfield_sil", cat: "Pistole", name: "Springfield XD(M) silenziata", price: 7026 },
+            { id: "glock", cat: "Pistole", name: "Glock (Glock 17)", price: 5402 },
+            { id: "p30", cat: "Pistole", name: "P30", price: 4870 },
+            { id: "m1911", cat: "Pistole", name: "M1911", price: 5374 },
+            { id: "sig_p320", cat: "Pistole", name: "Sig-Sauer P320", price: 6000 },
+            { id: "beretta", cat: "Pistole", name: "Beretta", price: 5000 },
+            { id: "deagle", cat: "Pistole", name: "Deagle", price: 7500 },
+
+            { id: "mac10", cat: "SMG", name: "MAC-10", price: 10000 },
+            { id: "apc9", cat: "SMG", name: "APC9", price: 14000 },
+            { id: "smg", cat: "SMG", name: "SMG", price: 12000 },
+            { id: "uzi_pro", cat: "SMG", name: "Uzi Pro", price: 12000 },
+            { id: "f_smg", cat: "SMG", name: "F-SMG", price: 11260 },
+            { id: "uzi", cat: "SMG", name: "UZI", price: 9980 },
+            { id: "ump", cat: "SMG", name: "UMP", price: 15000 },
+
+            { id: "double_barrel", cat: "Pompa", name: "Double barrel", price: 9080 },
+            { id: "f_shotgun", cat: "Pompa", name: "F-shotgun (Pompa terroristico)", price: 17000 },
+            { id: "shotgun", cat: "Pompa", name: "Shotgun", price: 16200 },
+            { id: "remington", cat: "Pompa", name: "Remington", price: 12000 },
+
+            { id: "ak47", cat: "Assalto", name: "AK47", price: 21000 },
+            { id: "ak74u", cat: "Assalto", name: "AK74U", price: 16000 },
+            { id: "g3", cat: "Assalto", name: "G3", price: 29000 },
+            { id: "ar", cat: "Assalto", name: "AR", price: 23000 },
+            { id: "ar15", cat: "Assalto", name: "AR-15", price: 31000 },
+
+            { id: "f_dmr", cat: "Pesanti", name: "F-DMR", price: 32000 },
+            { id: "sniper", cat: "Pesanti", name: "Sniper", price: 38000 },
+            { id: "lanciagranate", cat: "Pesanti", name: "Lanciagranate", price: 43000 },
+
+            { id: "giubbotto", cat: "Equip & Spec", name: "Giubbotto", price: 14000 },
+            { id: "f_grenade", cat: "Equip & Spec", name: "F-Grenade", price: 6200 },
+
+            { id: "ammo_pompa", cat: "Munizioni", name: "Munizioni Pompa (64)", price: 470 },
+            { id: "ammo_ar", cat: "Munizioni", name: "Munizioni AR (64)", price: 450 },
+            { id: "ammo_cecchino", cat: "Munizioni", name: "Munizioni Cecchino (64)", price: 1000 },
+            { id: "ammo_pistola", cat: "Munizioni", name: "Munizioni Pistola (64)", price: 350 },
+            { id: "ammo_granate", cat: "Munizioni", name: "Munizioni Granate (64)", price: 2000 }
+        ];
+
+        const DEFAULT_PRESETS = {
+            "Groove": ["deagle", "glock", "p30", "double_barrel", "f_shotgun", "ak74u", "ak47", "uzi", "smg"],
+            "Madrazo": ["ak47", "ar", "ar15", "g3", "sniper", "giubbotto", "f_grenade"],
+            "Strada": ["glock", "deagle", "mac10", "uzi", "smg", "double_barrel"]
+        };
+
+        let selectedIds = new Set();
+        let itemConstraints = {};
+        let manualCart = {};
+        let activePreset = null;
+        let activeCategory = "Tutte";
+        let randomMode = false;
+        let randomSeedCounter = 0;
+        let lastGeneratedOptions = [];
+
+        function toast(msg) {
+            const el = document.getElementById("toast");
+            el.textContent = msg;
+            el.classList.add("show");
+            clearTimeout(el._timer);
+            el._timer = setTimeout(() => el.classList.remove("show"), 2200);
+        }
+
+        function getPresets() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_PRESETS));
+                    return { ...DEFAULT_PRESETS };
+                }
+                return JSON.parse(raw);
+            } catch {
+                return { ...DEFAULT_PRESETS };
+            }
+        }
+
+        function setPresets(obj) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(obj));
+        }
+
+        function renderPresets() {
+            const presets = getPresets();
+            const keys = Object.keys(presets);
+            const container = document.getElementById("presetsContainer");
+            document.getElementById("presetCountLabel").textContent = `${keys.length} salvate`;
+            container.innerHTML = "";
+
+            keys.forEach(name => {
+                const chip = document.createElement("div");
+                chip.className = "chip" + (activePreset === name ? " active" : "");
+                chip.onclick = () => loadPreset(name);
+
+                chip.innerHTML = `
+                    <span>${name}</span>
+                    <span class="chip-badge">${presets[name].length}</span>
+                    <span class="chip-del" title="Elimina" onclick="event.stopPropagation(); deletePreset('${name.replace(/'/g, "\\'")}')">×</span>
+                `;
+                container.appendChild(chip);
+            });
+        }
+
+        function loadPreset(name) {
+            const presets = getPresets();
+            if (!presets[name]) return;
+            selectedIds = new Set(presets[name]);
+            activePreset = name;
+            document.getElementById("newPresetName").value = name;
+            syncManualCartWithSelection();
+            renderPresets();
+            renderCatalog();
+            recalculateAll();
+            toast(`Lista "${name}" caricata`);
+        }
+
+        function saveCurrentPreset() {
+            const input = document.getElementById("newPresetName");
+            const name = input.value.trim();
+            if (!name) {
+                toast("Inserisci un nome per la lista");
+                input.focus();
+                return;
+            }
+            if (selectedIds.size === 0) {
+                toast("Seleziona almeno un articolo");
+                return;
+            }
+            const presets = getPresets();
+            presets[name] = Array.from(selectedIds);
+            setPresets(presets);
+            activePreset = name;
+            renderPresets();
+            toast(`Lista "${name}" salvata`);
+        }
+
+        function deletePreset(name) {
+            const presets = getPresets();
+            delete presets[name];
+            setPresets(presets);
+            if (activePreset === name) activePreset = null;
+            renderPresets();
+            toast(`Lista "${name}" eliminata`);
+        }
+
+        function setStacks(val) {
+            const v = Math.max(0, parseInt(val) || 0);
+            document.getElementById("stacksInput").value = v;
+            document.getElementById("stacksSlider").value = Math.min(250, v);
+            recalculateAll();
+        }
+
+        function changeStacks(delta) {
+            const curr = parseInt(document.getElementById("stacksInput").value) || 0;
+            setStacks(Math.max(0, curr + delta));
+        }
+
+        function onStackInput() {
+            const v = Math.max(0, parseInt(document.getElementById("stacksInput").value) || 0);
+            document.getElementById("stacksSlider").value = Math.min(250, v);
+            recalculateAll();
+        }
+
+        function onSliderInput() {
+            const v = parseInt(document.getElementById("stacksSlider").value) || 0;
+            document.getElementById("stacksInput").value = v;
+            recalculateAll();
+        }
+
+        function getBudgetData() {
+            const stacks = Math.max(0, parseInt(document.getElementById("stacksInput").value) || 0);
+            const grams = stacks * 64;
+            let rate = 10;
+            let tier = 1;
+
+            if (stacks > 140) {
+                rate = 11;
+                tier = 3;
+            } else if (stacks > 80) {
+                rate = 10.5;
+                tier = 2;
+            }
+
+            return { stacks, grams, rate, tier, budget: Math.floor(grams * rate) };
+        }
+
+        function updateBudgetUI(data) {
+            document.getElementById("gramsDisplay").textContent = data.grams.toLocaleString("it-IT") + " g";
+            document.getElementById("rateDisplay").textContent = data.rate.toString().replace(".", ",") + "$/g";
+            document.getElementById("budgetDisplay").textContent = data.budget.toLocaleString("it-IT") + "$";
+
+            document.getElementById("tier1").classList.toggle("active", data.tier === 1);
+            document.getElementById("tier2").classList.toggle("active", data.tier === 2);
+            document.getElementById("tier3").classList.toggle("active", data.tier === 3);
+        }
+
+        function renderTabs() {
+            const cats = ["Tutte", ...new Set(CATALOG.map(i => i.cat))];
+            const wrap = document.getElementById("categoryTabs");
+            wrap.innerHTML = "";
+            cats.forEach(cat => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "tab" + (activeCategory === cat ? " active" : "");
+                btn.textContent = cat;
+                btn.onclick = () => {
+                    activeCategory = cat;
+                    renderTabs();
+                    renderCatalog();
+                };
+                wrap.appendChild(btn);
+            });
+        }
+
+        function renderCatalog() {
+            const q = document.getElementById("searchBox").value.trim().toLowerCase();
+            const grid = document.getElementById("catalogGrid");
+            grid.innerHTML = "";
+
+            document.getElementById("selectedCountText").textContent =
+                `${selectedIds.size} / ${CATALOG.length} selezionati`;
+
+            const list = CATALOG.filter(item => {
+                const okCat = activeCategory === "Tutte" || item.cat === activeCategory;
+                const okSearch = !q || item.name.toLowerCase().includes(q) || item.cat.toLowerCase().includes(q);
+                return okCat && okSearch;
+            });
+
+            list.forEach(item => {
+                const active = selectedIds.has(item.id);
+                const c = itemConstraints[item.id] || { min: 0, max: "" };
+
+                const tile = document.createElement("div");
+                tile.className = "item-tile" + (active ? " active" : "");
+
+                tile.innerHTML = `
+                    <div class="item-top" onclick="toggleCatalogItem('${item.id}')">
+                        <div class="item-info">
+                            <input type="checkbox" ${active ? "checked" : ""} onclick="event.stopPropagation(); toggleCatalogItem('${item.id}')">
+                            <div style="min-width:0;">
+                                <div class="item-title" title="${item.name}">${item.name}</div>
+                                <div class="item-sub">${item.cat}</div>
+                            </div>
+                        </div>
+                        <div class="item-cost">${item.price.toLocaleString("it-IT")}$</div>
+                    </div>
+                    ${active ? `
+                    <div class="item-limits">
+                        <div class="limit-group">
+                            <span>Min:</span>
+                            <input type="number" class="limit-input" min="0" max="50" value="${c.min || 0}"
+                                onchange="setLimit('${item.id}', 'min', this.value)">
+                        </div>
+                        <div class="limit-group">
+                            <span>Max:</span>
+                            <input type="number" class="limit-input" min="1" max="99" placeholder="∞" value="${c.max !== "" && c.max !== null && c.max !== undefined ? c.max : ""}"
+                                onchange="setLimit('${item.id}', 'max', this.value)">
+                        </div>
+                    </div>
+                    ` : ""}
+                `;
+                grid.appendChild(tile);
+            });
+        }
+
+        function toggleCatalogItem(id) {
+            if (selectedIds.has(id)) {
+                selectedIds.delete(id);
+                delete manualCart[id];
+            } else {
+                selectedIds.add(id);
+            }
+            activePreset = null;
+            renderPresets();
+            renderCatalog();
+            recalculateAll();
+        }
+
+        function selectAll(state) {
+            if (state) CATALOG.forEach(i => selectedIds.add(i.id));
+            else {
+                selectedIds.clear();
+                manualCart = {};
+            }
+            activePreset = null;
+            renderPresets();
+            renderCatalog();
+            recalculateAll();
+        }
+
+        function setLimit(id, type, val) {
+            if (!itemConstraints[id]) itemConstraints[id] = { min: 0, max: null };
+            if (type === "min") {
+                itemConstraints[id].min = Math.max(0, parseInt(val) || 0);
+            } else {
+                const parsed = parseInt(val);
+                itemConstraints[id].max = isNaN(parsed) || parsed <= 0 ? null : parsed;
+            }
+            recalculateAll();
+        }
+
+        function resetLimits() {
+            itemConstraints = {};
+            renderCatalog();
+            recalculateAll();
+            toast("Vincoli Min/Max azzerati");
+        }
+
+        function syncManualCartWithSelection() {
+            Object.keys(manualCart).forEach(id => {
+                if (!selectedIds.has(id)) delete manualCart[id];
+            });
+        }
+
+        function formatResult(items, counts, budget) {
+            const entries = [];
+            let spent = 0;
+            counts.forEach((qty, idx) => {
+                if (qty > 0) {
+                    entries.push({
+                        id: items[idx].id,
+                        name: items[idx].name,
+                        price: items[idx].price,
+                        qty
+                    });
+                    spent += qty * items[idx].price;
+                }
+            });
+            entries.sort((a, b) => b.price - a.price);
+            return { entries, spent, remainder: budget - spent, error: null };
+        }
+
+        function solveKnapsack(items, budget, mode = "best") {
+            if (items.length === 0 || budget <= 0) {
+                return { entries: [], spent: 0, remainder: budget, error: null };
+            }
+
+            let baseSpent = 0;
+            const baseCounts = new Array(items.length).fill(0);
+
+            for (let i = 0; i < items.length; i++) {
+                const c = itemConstraints[items[i].id] || { min: 0, max: null };
+                const minQty = c.min || 0;
+                if (c.max !== null && minQty > c.max) {
+                    return { entries: [], spent: 0, remainder: budget, error: `Vincolo non valido su ${items[i].name} (Min > Max)` };
+                }
+                baseCounts[i] = minQty;
+                baseSpent += minQty * items[i].price;
+            }
+
+            if (baseSpent > budget) {
+                return {
+                    entries: [],
+                    spent: baseSpent,
+                    remainder: budget - baseSpent,
+                    error: `I minimi superano il budget (${baseSpent.toLocaleString("it-IT")}$)`
+                };
+            }
+
+            const remainingBudget = budget - baseSpent;
+
+            if (mode === "variety") {
+                const counts = baseCounts.slice();
+                let rem = remainingBudget;
+                const sortedIdx = items.map((_, idx) => idx).sort((a, b) => items[b].price - items[a].price);
+
+                for (const idx of sortedIdx) {
+                    const maxAllowed = itemConstraints[items[idx].id]?.max ?? 99;
+                    if (counts[idx] === 0 && counts[idx] < maxAllowed && rem >= items[idx].price) {
+                        counts[idx] += 1;
+                        rem -= items[idx].price;
+                    }
+                }
+                for (const idx of sortedIdx) {
+                    const maxAllowed = itemConstraints[items[idx].id]?.max ?? 99;
+                    while (counts[idx] < maxAllowed && rem >= items[idx].price) {
+                        counts[idx] += 1;
+                        rem -= items[idx].price;
+                    }
+                }
+                return formatResult(items, counts, budget);
+            }
+
+            const MAX_DP = 160000;
+            if (remainingBudget <= MAX_DP) {
+                const dp = new Array(remainingBudget + 1).fill(null);
+                dp[0] = { count: 0, counts: baseCounts.slice() };
+
+                for (let idx = 0; idx < items.length; idx++) {
+                    const price = items[idx].price;
+                    const maxAllowed = itemConstraints[items[idx].id]?.max ?? 99;
+                    const extraMax = Math.min(30, maxAllowed - baseCounts[idx], Math.floor(remainingBudget / price));
+                    if (extraMax <= 0) continue;
+
+                    for (let v = remainingBudget; v >= 0; v--) {
+                        if (!dp[v]) continue;
+                        for (let k = 1; k <= extraMax; k++) {
+                            const nextV = v + k * price;
+                            if (nextV > remainingBudget) break;
+                            const nextCount = dp[v].count + k;
+                            const curr = dp[nextV];
+                            const isBetter = !curr || (mode === "best" ? nextCount < curr.count : nextCount > curr.count);
+
+                            if (isBetter) {
+                                const nextCounts = dp[v].counts.slice();
+                                nextCounts[idx] += k;
+                                dp[nextV] = { count: nextCount, counts: nextCounts };
+                            }
+                        }
+                    }
+                }
+
+                for (let s = remainingBudget; s >= 0; s--) {
+                    if (dp[s]) return formatResult(items, dp[s].counts, budget);
+                }
+            }
+
+            const counts = baseCounts.slice();
+            let rem = remainingBudget;
+            const order = items.map((_, idx) => idx).sort((a, b) =>
+                mode === "best" ? items[b].price - items[a].price : items[a].price - items[b].price
+            );
+            for (const idx of order) {
+                const maxAllowed = itemConstraints[items[idx].id]?.max ?? 999;
+                while (counts[idx] < maxAllowed && rem >= items[idx].price) {
+                    counts[idx] += 1;
+                    rem -= items[idx].price;
+                }
+            }
+            return formatResult(items, counts, budget);
+        }
+
+        function mulberry32(seed) {
+            return function() {
+                let t = seed += 0x6D2B79F5;
+                t = Math.imul(t ^ t >>> 15, t | 1);
+                t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+                return ((t ^ t >>> 14) >>> 0) / 4294967296;
+            };
+        }
+
+        function solveRandomOption(items, budget, optionOrder, rng) {
+            if (items.length === 0 || budget <= 0) {
+                return { entries: [], spent: 0, remainder: budget, error: null };
+            }
+
+            let baseSpent = 0;
+            const counts = new Array(items.length).fill(0);
+
+            for (let i = 0; i < items.length; i++) {
+                const c = itemConstraints[items[i].id] || { min: 0, max: null };
+                const minQty = c.min || 0;
+                if (c.max !== null && minQty > c.max) {
+                    return { entries: [], spent: 0, remainder: budget, error: `Vincolo non valido su ${items[i].name} (Min > Max)` };
+                }
+                counts[i] = minQty;
+                baseSpent += minQty * items[i].price;
+            }
+
+            if (baseSpent > budget) {
+                return {
+                    entries: [],
+                    spent: baseSpent,
+                    remainder: budget - baseSpent,
+                    error: `I minimi superano il budget (${baseSpent.toLocaleString("it-IT")}$)`
+                };
+            }
+
+            let rem = budget - baseSpent;
+
+            const shuffled = items
+                .map((item, idx) => ({ item, idx, jitter: rng() }))
+                .sort((a, b) => {
+                    if (optionOrder === 1) return (b.item.price + b.jitter * 9000) - (a.item.price + a.jitter * 9000);
+                    if (optionOrder === 2) return a.jitter - b.jitter;
+                    return (a.item.price + a.jitter * 9000) - (b.item.price + b.jitter * 9000);
+                });
+
+            if (optionOrder === 2) {
+                for (const entry of shuffled) {
+                    const maxAllowed = itemConstraints[entry.item.id]?.max ?? 99;
+                    if (counts[entry.idx] < maxAllowed && rem >= entry.item.price && rng() > 0.25) {
+                        counts[entry.idx] += 1;
+                        rem -= entry.item.price;
+                    }
+                }
+            }
+
+            let guards = 0;
+            while (guards < 250) {
+                guards++;
+                const affordable = shuffled.filter(entry => {
+                    const maxAllowed = itemConstraints[entry.item.id]?.max ?? 99;
+                    return counts[entry.idx] < maxAllowed && rem >= entry.item.price;
+                });
+                if (affordable.length === 0) break;
+
+                let pick;
+                if (optionOrder === 1) {
+                    const topSlice = affordable.slice(0, Math.max(1, Math.ceil(affordable.length * 0.6)));
+                    pick = topSlice[Math.floor(rng() * topSlice.length)];
+                } else if (optionOrder === 3) {
+                    const lowSlice = affordable.slice(Math.floor(affordable.length * 0.4));
+                    pick = lowSlice[Math.floor(rng() * lowSlice.length)];
+                } else {
+                    pick = affordable[Math.floor(rng() * affordable.length)];
+                }
+
+                const maxAllowed = itemConstraints[pick.item.id]?.max ?? 99;
+                const maxByBudget = Math.floor(rem / pick.item.price);
+                const maxAdd = Math.min(maxAllowed - counts[pick.idx], maxByBudget);
+                if (maxAdd <= 0) continue;
+
+                const capBatch = optionOrder === 3 ? Math.min(maxAdd, 4) : Math.min(maxAdd, 2);
+                const addQty = Math.max(1, Math.floor(rng() * capBatch) + 1);
+                counts[pick.idx] += addQty;
+                rem -= addQty * pick.item.price;
+            }
+
+            return formatResult(items, counts, budget);
+        }
+
+        function triggerRandomize() {
+            randomMode = true;
+            randomSeedCounter += 1;
+            updateModeUI();
+            recalculateAll();
+            toast("Combinazioni randomizzate (Opzione 1 → 3)");
+        }
+
+        function disableRandomMode() {
+            randomMode = false;
+            updateModeUI();
+            recalculateAll();
+            toast("Tornato a calcolo ottimizzato");
+        }
+
+        function updateModeUI() {
+            const badge = document.getElementById("modeBadge");
+            const badgeText = document.getElementById("modeBadgeText");
+            const rngBtn = document.getElementById("randomBtn");
+            const optBtn = document.getElementById("optModeBtn");
+
+            badgeText.textContent = randomMode ? "Random Live" : "Motore Attivo";
+            rngBtn.classList.toggle("active", randomMode);
+            rngBtn.textContent = randomMode ? "Ri-Randomizza" : "Randomizza";
+            optBtn.style.display = randomMode ? "inline-flex" : "none";
+        }
+
+        function buildManualResult(items, budget) {
+            const entries = [];
+            let spent = 0;
+            items.forEach(item => {
+                const qty = manualCart[item.id] || 0;
+                entries.push({ id: item.id, name: item.name, price: item.price, qty });
+                spent += qty * item.price;
+            });
+            return { entries, spent, remainder: budget - spent, error: null };
+        }
+
+        function updateManualQty(id, delta) {
+            const next = Math.max(0, (manualCart[id] || 0) + delta);
+            if (next === 0) delete manualCart[id];
+            else manualCart[id] = next;
+            recalculateAll();
+        }
+
+        function syncManualFromOption(idx) {
+            const opt = lastGeneratedOptions[idx];
+            if (!opt) return;
+            manualCart = {};
+            opt.result.entries.forEach(e => {
+                const matchedId = e.id || CATALOG.find(c => c.name === e.name)?.id;
+                if (matchedId && e.qty > 0) manualCart[matchedId] = e.qty;
+            });
+            recalculateAll();
+            toast(`Caricata ${opt.optLabel} nella Configurazione Manuale`);
+        }
+
+        function recalculateAll() {
+            const budgetData = getBudgetData();
+            updateBudgetUI(budgetData);
+
+            const activeItems = CATALOG.filter(i => selectedIds.has(i.id));
+            const grid = document.getElementById("resultsGrid");
+
+            if (activeItems.length === 0) {
+                lastGeneratedOptions = [];
+                grid.innerHTML = `<div class="card"><p style="color:var(--muted); margin:0;">Seleziona un preset oppure spunta gli articoli dal listino per generare le combinazioni.</p></div>`;
+                return;
+            }
+
+            const rng1 = mulberry32(91873 + randomSeedCounter * 101);
+            const rng2 = mulberry32(44219 + randomSeedCounter * 202);
+            const rng3 = mulberry32(77351 + randomSeedCounter * 303);
+
+            const res1 = randomMode
+                ? solveRandomOption(activeItems, budgetData.budget, 1, rng1)
+                : solveKnapsack(activeItems, budgetData.budget, "best");
+
+            const res2 = randomMode
+                ? solveRandomOption(activeItems, budgetData.budget, 2, rng2)
+                : solveKnapsack(activeItems, budgetData.budget, "variety");
+
+            const res3 = randomMode
+                ? solveRandomOption(activeItems, budgetData.budget, 3, rng3)
+                : solveKnapsack(activeItems, budgetData.budget, "volume");
+
+            const res4 = buildManualResult(activeItems, budgetData.budget);
+
+            const options = [
+                {
+                    optLabel: "Opzione 1",
+                    title: randomMode ? "Random Pesante" : "Resto Minimo",
+                    tag: randomMode ? "Random 1" : "Ottimizzata",
+                    featured: true,
+                    result: res1
+                },
+                {
+                    optLabel: "Opzione 2",
+                    title: randomMode ? "Random Misto" : "Arsenale Bilanciato",
+                    tag: randomMode ? "Random 2" : "Varietà",
+                    featured: false,
+                    result: res2
+                },
+                {
+                    optLabel: "Opzione 3",
+                    title: randomMode ? "Random Volume" : "Massima Quantità",
+                    tag: randomMode ? "Random 3" : "Volume",
+                    featured: false,
+                    result: res3
+                },
+                {
+                    optLabel: "Opzione 4",
+                    title: "Configurazione Manuale",
+                    tag: "Su Misura",
+                    featured: false,
+                    isManual: true,
+                    result: res4
+                }
+            ];
+
+            lastGeneratedOptions = options;
+            grid.innerHTML = "";
+
+            options.forEach((opt, idx) => {
+                const res = opt.result;
+                const pct = budgetData.budget > 0 ? Math.min(100, Math.max(0, Math.round((res.spent / budgetData.budget) * 100))) : 0;
+
+                let remClass = "rem-ok";
+                if (res.remainder < 0 || res.remainder >= 1500) remClass = "rem-high";
+                else if (res.remainder > 0) remClass = "rem-mid";
+
+                let listHtml = "";
+                if (res.error) {
+                    listHtml = `<li style="color:var(--danger);">${res.error}</li>`;
+                } else if (opt.isManual) {
+                    const overMsg = res.remainder < 0
+                        ? `<li style="color:var(--danger); font-size:12px;">Budget superato di ${Math.abs(res.remainder).toLocaleString("it-IT")}$ — usa − per scalare</li>`
+                        : "";
+                    listHtml = overMsg + res.entries.map(e => `
+                        <li>
+                            <span><span class="qty-tag">${e.qty}x</span> ${e.name}</span>
+                            <span class="manual-step">
+                                <button class="mini-step" onclick="updateManualQty('${e.id}', -1)">−</button>
+                                <button class="mini-step" onclick="updateManualQty('${e.id}', 1)">+</button>
+                            </span>
+                        </li>
+                    `).join("");
+                } else if (res.entries.length === 0) {
+                    listHtml = `<li style="color:var(--muted);">Budget insufficiente per gli articoli selezionati</li>`;
+                } else {
+                    listHtml = res.entries.map(e => `
+                        <li>
+                            <span><span class="qty-tag">${e.qty}x</span> ${e.name}</span>
+                            <span style="color:var(--muted); font-size:12px;">${(e.qty * e.price).toLocaleString("it-IT")}$</span>
+                        </li>
+                    `).join("");
+                }
+
+                const card = document.createElement("div");
+                card.className = "combo-card" + (opt.featured ? " featured" : "");
+                card.innerHTML = `
+                    <div>
+                        <div class="combo-head">
+                            <div>
+                                <div class="combo-opt">${opt.optLabel}</div>
+                                <h3 class="combo-name">${opt.title}</h3>
+                            </div>
+                            <span class="pill-tag">${opt.tag}</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" style="width:${pct}%"></div>
+                        </div>
+                        <ul class="combo-items">${listHtml}</ul>
+                    </div>
+                    <div>
+                        <div class="combo-foot">
+                            <div class="foot-nums">
+                                <div>Totale: <strong>${res.spent.toLocaleString("it-IT")}$</strong></div>
+                                <div class="${remClass}">Resto: ${res.remainder.toLocaleString("it-IT")}$</div>
+                            </div>
+                            <div style="display:flex; gap:6px;">
+                                ${!opt.isManual ? `<button class="btn" onclick="syncManualFromOption(${idx})">Modifica</button>` : ""}
+                                <button class="btn btn-milk" onclick="copyOption(${idx})">Copia</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function formatOptionText(opt, stacks) {
+            const validEntries = opt.result.entries.filter(e => e.qty > 0);
+            const lines = [
+                `**${opt.optLabel}** (${stacks} stack)`,
+                ...validEntries.map(e => `- ${e.qty}x ${e.name}`)
+            ];
+            return lines.join("\n");
+        }
+
+        function copyOption(idx) {
+            const opt = lastGeneratedOptions[idx];
+            if (!opt) return;
+            const stacks = getBudgetData().stacks;
+            navigator.clipboard.writeText(formatOptionText(opt, stacks)).then(() => {
+                toast(`${opt.optLabel} copiata`);
+            });
+        }
+
+        function copyAllOptions() {
+            const stacks = getBudgetData().stacks;
+            const blocks = lastGeneratedOptions
+                .filter(o => o.result.entries.some(e => e.qty > 0))
+                .map(o => formatOptionText(o, stacks));
+
+            if (blocks.length === 0) {
+                toast("Nessuna combinazione da copiare");
+                return;
+            }
+            navigator.clipboard.writeText(blocks.join("\n\n")).then(() => {
+                toast("Tutte le opzioni copiate");
+            });
+        }
+
+        function exportPresets() {
+            const blob = new Blob([JSON.stringify(getPresets(), null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "arsenale-madrazo-rp.json";
+            a.click();
+            URL.revokeObjectURL(url);
+            toast("Liste esportate");
+        }
+
+        function importPresets(ev) {
+            const file = ev.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const data = JSON.parse(reader.result);
+                    if (typeof data !== "object" || Array.isArray(data)) throw new Error();
+                    setPresets({ ...getPresets(), ...data });
+                    renderPresets();
+                    toast("Liste importate");
+                } catch {
+                    toast("File JSON non valido");
+                }
+            };
+            reader.readAsText(file);
+            ev.target.value = "";
+        }
+
+        renderPresets();
+        renderTabs();
+        renderCatalog();
+        recalculateAll();
+    </script>
+</body>
+</html>
