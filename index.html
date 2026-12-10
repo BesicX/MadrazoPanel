@@ -463,19 +463,15 @@
         }
 
         let stacksAssoc = 0;
-        let stacksCartello = 0;
 
         assocRef.on('value', snap => {
             const arr = Object.values(snap.val() || {});
             stacksAssoc = arr.reduce((acc, x) => acc + (parseFloat(x.stacks) || 0), 0);
             updateStacksKPI();
         });
-
-        cartelloRef.on('value', snap => {
-            const arr = Object.values(snap.val() || {});
-            stacksCartello = arr.reduce((acc, x) => acc + (parseFloat(x.stacks) || 0), 0);
-            updateStacksKPI();
-        });
+        
+        // Rimosso il listener su cartelloRef per gli stack:
+        // i cartelli non contribuiscono più al volume totale
 
         function updateStacksKPI() {
             const total = stacksAssoc + stacksCartello;
