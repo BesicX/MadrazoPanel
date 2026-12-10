@@ -6,49 +6,28 @@
     <title>MADRAZO // Calcolatore Arsenale</title>
     <style>
         :root {
-            --bg: #080808;
-            --surface: #111110;
-            --surface-2: #181816;
-            --surface-3: #22211e;
-            --milk: #f7f4eb;
-            --offwhite: #e5dfd1;
-            --beige: #cfc4ad;
-            --beige-soft: rgba(207, 196, 173, 0.13);
-            --muted: #9a9386;
-            --border: rgba(229, 223, 209, 0.14);
-            --border-strong: rgba(247, 244, 235, 0.34);
-            --danger: #e07a7a;
-            --radius: 15px;
-            --ease: cubic-bezier(0.22, 1, 0.36, 1);
+            --bg: #080808; --surface: #111110; --surface-2: #181816; --surface-3: #22211e;
+            --milk: #f7f4eb; --offwhite: #e5dfd1; --beige: #cfc4ad;
+            --beige-soft: rgba(207, 196, 173, 0.13); --muted: #9a9386;
+            --border: rgba(229, 223, 209, 0.14); --border-strong: rgba(247, 244, 235, 0.34);
+            --danger: #e07a7a; --radius: 15px; --ease: cubic-bezier(0.22, 1, 0.36, 1);
         }
-
         * { box-sizing: border-box; caret-color: transparent; }
-
-        input[type="text"], input[type="number"] {
-            caret-color: var(--milk);
-            user-select: text;
-        }
-
+        input[type="text"], input[type="number"] { caret-color: var(--milk); user-select: text; }
         body {
-            margin: 0;
-            padding: 24px 18px 80px;
+            margin: 0; padding: 24px 18px 80px;
             font-family: Inter, 'Segoe UI', system-ui, -apple-system, sans-serif;
             background:
                 radial-gradient(950px 480px at 85% -8%, rgba(247, 244, 235, 0.08), transparent 60%),
                 radial-gradient(760px 440px at 12% -5%, rgba(207, 196, 173, 0.09), transparent 58%),
                 repeating-linear-gradient(0deg, rgba(247, 244, 235, 0.012) 0px, rgba(247, 244, 235, 0.012) 1px, transparent 1px, transparent 4px),
                 var(--bg);
-            color: var(--milk);
-            -webkit-font-smoothing: antialiased;
-            user-select: none;
-            overflow-x: hidden;
+            color: var(--milk); -webkit-font-smoothing: antialiased; user-select: none; overflow-x: hidden;
         }
-
         .ambient-sweep { position: fixed; inset: 0; pointer-events: none; z-index: 0; background: linear-gradient(115deg, transparent 35%, rgba(247, 244, 235, 0.025) 50%, transparent 65%); background-size: 240% 240%; animation: sweep 12s ease-in-out infinite; }
         @keyframes sweep { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
         @keyframes riseIn { from { opacity: 0; transform: translateY(14px) scale(0.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
         @keyframes subtleBreath { 0%, 100% { box-shadow: 0 0 0 0 rgba(247, 244, 235, 0.25); } 50% { box-shadow: 0 0 0 7px rgba(247, 244, 235, 0); } }
-
         .container { position: relative; z-index: 1; max-width: 1240px; margin: 0 auto; animation: riseIn 0.55s var(--ease); }
         .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; padding-bottom: 18px; margin-bottom: 22px; border-bottom: 1px solid var(--border); }
         .brand { display: flex; align-items: center; gap: 13px; }
@@ -169,6 +148,7 @@
                 <a href="index.html" class="nav-link">Home</a>
                 <a href="calcolatore.html" class="nav-link active">Calcolatore Arsenale</a>
                 <a href="carichi-associazioni.html" class="nav-link">Database Carichi</a>
+                <a href="calendario.html" class="nav-link">Calendario</a>
                 <span class="status-badge" id="modeBadge"><span class="dot"></span> <span id="modeBadgeText">Motore Attivo</span></span>
             </div>
         </header>
@@ -258,21 +238,18 @@
 
     <div class="toast" id="toast"></div>
 
-    <!-- ============ FIREBASE SDK ============ -->
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 
     <script>
         const STORAGE_KEY = "rp_madrazo_arsenal_v1";
 
-        // ===== FIREBASE INIT =====
         firebase.initializeApp({
             databaseURL: "https://madrazopanel-default-rtdb.europe-west1.firebasedatabase.app"
         });
         const db = firebase.database();
         const presetsRef = db.ref('presets');
 
-        // ===== CATALOGO =====
         const CATALOG = [
             { id: "springfield_xdm", cat: "Pistole", name: "Springfield XD(M)", price: 6568 },
             { id: "revolver", cat: "Pistole", name: "Revolver", price: 6082 },
@@ -326,8 +303,6 @@
         let randomMode = false;
         let randomSeedCounter = 0;
         let lastGeneratedOptions = [];
-
-        // Cache sincronizzata da Firebase
         let cachedPresets = { ...DEFAULT_PRESETS };
 
         function toast(msg) {
@@ -338,11 +313,9 @@
             el._timer = setTimeout(() => el.classList.remove("show"), 2200);
         }
 
-        // ===== FIREBASE SYNC =====
         presetsRef.on('value', snapshot => {
             const data = snapshot.val();
             if (!data || Object.keys(data).length === 0) {
-                // Prova migrazione da localStorage
                 try {
                     const lsRaw = localStorage.getItem(STORAGE_KEY);
                     if (lsRaw) {
@@ -365,10 +338,7 @@
             toast("Errore connessione Firebase");
         });
 
-        function getPresets() {
-            return { ...cachedPresets };
-        }
-
+        function getPresets() { return { ...cachedPresets }; }
         function setPresets(obj) {
             cachedPresets = { ...obj };
             presetsRef.set(obj).catch(err => {
@@ -377,14 +347,12 @@
             });
         }
 
-        // ===== RESTO DEL CODICE ORIGINALE =====
         function renderPresets() {
             const presets = getPresets();
             const keys = Object.keys(presets);
             const container = document.getElementById("presetsContainer");
             document.getElementById("presetCountLabel").textContent = `${keys.length} salvate`;
             container.innerHTML = "";
-
             keys.forEach(name => {
                 const chip = document.createElement("div");
                 chip.className = "chip" + (activePreset === name ? " active" : "");
@@ -439,18 +407,15 @@
             document.getElementById("stacksSlider").value = Math.min(250, v);
             recalculateAll();
         }
-
         function changeStacks(delta) {
             const curr = parseInt(document.getElementById("stacksInput").value) || 0;
             setStacks(Math.max(0, curr + delta));
         }
-
         function onStackInput() {
             const v = Math.max(0, parseInt(document.getElementById("stacksInput").value) || 0);
             document.getElementById("stacksSlider").value = Math.min(250, v);
             recalculateAll();
         }
-
         function onSliderInput() {
             const v = parseInt(document.getElementById("stacksSlider").value) || 0;
             document.getElementById("stacksInput").value = v;
@@ -494,13 +459,11 @@
             const grid = document.getElementById("catalogGrid");
             grid.innerHTML = "";
             document.getElementById("selectedCountText").textContent = `${selectedIds.size} / ${CATALOG.length} selezionati`;
-
             const list = CATALOG.filter(item => {
                 const okCat = activeCategory === "Tutte" || item.cat === activeCategory;
                 const okSearch = !q || item.name.toLowerCase().includes(q) || item.cat.toLowerCase().includes(q);
                 return okCat && okSearch;
             });
-
             list.forEach(item => {
                 const active = selectedIds.has(item.id);
                 const c = itemConstraints[item.id] || { min: 0, max: "" };
@@ -525,8 +488,7 @@
                         <div class="limit-group"><span>Max:</span>
                             <input type="number" class="limit-input" min="1" max="99" placeholder="∞" value="${c.max !== "" && c.max !== null && c.max !== undefined ? c.max : ""}" onchange="setLimit('${item.id}', 'max', this.value)">
                         </div>
-                    </div>` : ""}
-                `;
+                    </div>` : ""}`;
                 grid.appendChild(tile);
             });
         }
@@ -585,10 +547,8 @@
 
         function solveKnapsack(items, budget, mode = "best") {
             if (items.length === 0 || budget <= 0) return { entries: [], spent: 0, remainder: budget, error: null };
-
             let baseSpent = 0;
             const baseCounts = new Array(items.length).fill(0);
-
             for (let i = 0; i < items.length; i++) {
                 const c = itemConstraints[items[i].id] || { min: 0, max: null };
                 const minQty = c.min || 0;
@@ -596,11 +556,8 @@
                 baseCounts[i] = minQty;
                 baseSpent += minQty * items[i].price;
             }
-
             if (baseSpent > budget) return { entries: [], spent: baseSpent, remainder: budget - baseSpent, error: `I minimi superano il budget (${baseSpent.toLocaleString("it-IT")}$)` };
-
             const remainingBudget = budget - baseSpent;
-
             if (mode === "variety") {
                 const counts = baseCounts.slice();
                 let rem = remainingBudget;
@@ -615,7 +572,6 @@
                 }
                 return formatResult(items, counts, budget);
             }
-
             const MAX_DP = 160000;
             if (remainingBudget <= MAX_DP) {
                 const dp = new Array(remainingBudget + 1).fill(null);
@@ -643,7 +599,6 @@
                 }
                 for (let s = remainingBudget; s >= 0; s--) { if (dp[s]) return formatResult(items, dp[s].counts, budget); }
             }
-
             const counts = baseCounts.slice();
             let rem = remainingBudget;
             const order = items.map((_, idx) => idx).sort((a, b) => mode === "best" ? items[b].price - items[a].price : items[a].price - items[b].price);
@@ -675,21 +630,18 @@
                 baseSpent += minQty * items[i].price;
             }
             if (baseSpent > budget) return { entries: [], spent: baseSpent, remainder: budget - baseSpent, error: `I minimi superano il budget (${baseSpent.toLocaleString("it-IT")}$)` };
-
             let rem = budget - baseSpent;
             const shuffled = items.map((item, idx) => ({ item, idx, jitter: rng() })).sort((a, b) => {
                 if (optionOrder === 1) return (b.item.price + b.jitter * 9000) - (a.item.price + a.jitter * 9000);
                 if (optionOrder === 2) return a.jitter - b.jitter;
                 return (a.item.price + a.jitter * 9000) - (b.item.price + b.jitter * 9000);
             });
-
             if (optionOrder === 2) {
                 for (const entry of shuffled) {
                     const maxAllowed = itemConstraints[entry.item.id]?.max ?? 99;
                     if (counts[entry.idx] < maxAllowed && rem >= entry.item.price && rng() > 0.25) { counts[entry.idx] += 1; rem -= entry.item.price; }
                 }
             }
-
             let guards = 0;
             while (guards < 250) {
                 guards++;
@@ -727,14 +679,12 @@
             recalculateAll();
             toast("Combinazioni randomizzate (Opzione 1 → 3)");
         }
-
         function disableRandomMode() {
             randomMode = false;
             updateModeUI();
             recalculateAll();
             toast("Tornato a calcolo ottimizzato");
         }
-
         function updateModeUI() {
             document.getElementById("modeBadgeText").textContent = randomMode ? "Random Live" : "Motore Attivo";
             const rngBtn = document.getElementById("randomBtn");
@@ -778,39 +728,32 @@
             updateBudgetUI(budgetData);
             const activeItems = CATALOG.filter(i => selectedIds.has(i.id));
             const grid = document.getElementById("resultsGrid");
-
             if (activeItems.length === 0) {
                 lastGeneratedOptions = [];
                 grid.innerHTML = `<div class="card"><p style="color:var(--muted); margin:0;">Seleziona un preset oppure spunta gli articoli dal listino per generare le combinazioni.</p></div>`;
                 return;
             }
-
             const rng1 = mulberry32(91873 + randomSeedCounter * 101);
             const rng2 = mulberry32(44219 + randomSeedCounter * 202);
             const rng3 = mulberry32(77351 + randomSeedCounter * 303);
-
             const res1 = randomMode ? solveRandomOption(activeItems, budgetData.budget, 1, rng1) : solveKnapsack(activeItems, budgetData.budget, "best");
             const res2 = randomMode ? solveRandomOption(activeItems, budgetData.budget, 2, rng2) : solveKnapsack(activeItems, budgetData.budget, "variety");
             const res3 = randomMode ? solveRandomOption(activeItems, budgetData.budget, 3, rng3) : solveKnapsack(activeItems, budgetData.budget, "volume");
             const res4 = buildManualResult(activeItems, budgetData.budget);
-
             const options = [
                 { optLabel: "Opzione 1", title: randomMode ? "Random Pesante" : "Resto Minimo", tag: randomMode ? "Random 1" : "Ottimizzata", featured: true, result: res1 },
                 { optLabel: "Opzione 2", title: randomMode ? "Random Misto" : "Arsenale Bilanciato", tag: randomMode ? "Random 2" : "Varietà", featured: false, result: res2 },
                 { optLabel: "Opzione 3", title: randomMode ? "Random Volume" : "Massima Quantità", tag: randomMode ? "Random 3" : "Volume", featured: false, result: res3 },
                 { optLabel: "Opzione 4", title: "Configurazione Manuale", tag: "Su Misura", featured: false, isManual: true, result: res4 }
             ];
-
             lastGeneratedOptions = options;
             grid.innerHTML = "";
-
             options.forEach((opt, idx) => {
                 const res = opt.result;
                 const pct = budgetData.budget > 0 ? Math.min(100, Math.max(0, Math.round((res.spent / budgetData.budget) * 100))) : 0;
                 let remClass = "rem-ok";
                 if (res.remainder < 0 || res.remainder >= 1500) remClass = "rem-high";
                 else if (res.remainder > 0) remClass = "rem-mid";
-
                 let listHtml = "";
                 if (res.error) listHtml = `<li style="color:var(--danger);">${res.error}</li>`;
                 else if (opt.isManual) {
@@ -832,7 +775,6 @@
                             <span style="color:var(--muted); font-size:12px;">${(e.qty * e.price).toLocaleString("it-IT")}$</span>
                         </li>`).join("");
                 }
-
                 const card = document.createElement("div");
                 card.className = "combo-card" + (opt.featured ? " featured" : "");
                 card.innerHTML = `
@@ -867,21 +809,18 @@
             const validEntries = opt.result.entries.filter(e => e.qty > 0);
             return [`**${opt.optLabel}** (${stacks} stack)`, ...validEntries.map(e => `- ${e.qty}x ${e.name}`)].join("\n");
         }
-
         function copyOption(idx) {
             const opt = lastGeneratedOptions[idx];
             if (!opt) return;
             const stacks = getBudgetData().stacks;
             navigator.clipboard.writeText(formatOptionText(opt, stacks)).then(() => toast(`${opt.optLabel} copiata`));
         }
-
         function copyAllOptions() {
             const stacks = getBudgetData().stacks;
             const blocks = lastGeneratedOptions.filter(o => o.result.entries.some(e => e.qty > 0)).map(o => formatOptionText(o, stacks));
             if (blocks.length === 0) { toast("Nessuna combinazione da copiare"); return; }
             navigator.clipboard.writeText(blocks.join("\n\n")).then(() => toast("Tutte le opzioni copiate"));
         }
-
         function exportPresets() {
             const blob = new Blob([JSON.stringify(getPresets(), null, 2)], { type: "application/json" });
             const url = URL.createObjectURL(blob);
@@ -892,7 +831,6 @@
             URL.revokeObjectURL(url);
             toast("Liste esportate");
         }
-
         function importPresets(ev) {
             const file = ev.target.files[0];
             if (!file) return;
@@ -910,7 +848,6 @@
             ev.target.value = "";
         }
 
-        // ===== INIT =====
         renderPresets();
         renderTabs();
         renderCatalog();

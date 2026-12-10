@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MADRAZO // Calendario</title>
+    <style>
+        :root {
+            --bg: #080808;
+            --surface: #111110;
+            --surface-2: #181816;
+            --surface-3: #22211e;
+            --milk: #f7f4eb;
+            --offwhite: #e5dfd1;
+            --beige: #cfc4ad;
+            --beige-soft: rgba(207, 196, 173, 0.13);
+            --muted: #9a9386;
+            --border: rgba(229, 223, 209, 0.14);
+            --border-strong: rgba(247, 244, 235, 0.34);
+            --danger: #e07a7a;
+            --danger-soft: rgba(224, 122, 122, 0.16);
+            --warn: #e6b85c;
+            --warn-soft: rgba(230, 184, 92, 0.15);
+            --cartello-green: #58c483;
+            --cartello-green-soft: rgba(88, 196, 131, 0.14);
+            --cartello-red: #e06c6c;
+            --cartello-red-soft: rgba(224, 108, 108, 0.15);
+            --radius: 15px;
+            --ease: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        * { box-sizing: border-box; caret-color: transparent; }
+        input[type="text"], input[type="number"], input[type="date"], input[type="time"], textarea, select {
+            caret-color: var(--milk); user-select: text;
+        }
+        input[type="date"], input[type="time"] { color-scheme: dark; }
+        body {
+            margin: 0; padding: 24px 18px 80px;
+            font-family: Inter, 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background:
+                radial-gradient(950px 480px at 85% -8%, rgba(247, 244, 235, 0.08), transparent 60%),
+                radial-gradient(760px 440px at 12% -5%, rgba(207, 196, 173, 0.09), transparent 58%),
+                repeating-linear-gradient(0deg, rgba(247, 244, 235, 0.012) 0px, rgba(247, 244, 235, 0.012) 1px, transparent 1px, transparent 4px),
+                var(--bg);
+            color: var(--milk);
+            -webkit-font-smoothing: antialiased;
+            user-select: none; overflow-x: hidden;
+        }
+        .ambient-sweep { position: fixed; inset: 0; pointer-events: none; z-index: 0; background: linear-gradient(115deg, transparent 35%, rgba(247, 244, 235, 0.025) 50%, transparent 65%); background-size: 240% 240%; animation: sweep 12s ease-in-out infinite; }
+        @keyframes sweep { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+        @keyframes riseIn { from { opacity: 0; transform: translateY(14px) scale(0.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        @keyframes subtleBreath { 0%, 100% { box-shadow: 0 0 0 0 rgba(247, 244, 235, 0.25); } 50% { box-shadow: 0 0 0 7px rgba(247, 244, 235, 0); } }
+        @keyframes pulseDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+        .container { position: relative; z-index: 1; max-width: 1320px; margin: 0 auto; animation: riseIn 0.55s var(--ease); }
+
+        .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; padding-bottom: 18px; margin-bottom: 22px; border-bottom: 1px solid var(--border); }
+        .brand { display: flex; align-items: center; gap: 13px; }
+        .crest { width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(145deg, rgba(247, 244, 235, 0.16), rgba(207, 196, 173, 0.06)); border: 1px solid var(--border-strong); display: grid; place-items: center; font-weight: 900; font-size: 16px; color: var(--milk); }
+        .brand h1 { margin: 0; font-size: 21px; font-weight: 900; letter-spacing: 0.8px; text-transform: uppercase; }
+        .brand p { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+        .top-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+        .nav-link { text-decoration: none; padding: 8px 13px; border-radius: 9px; font-size: 12.5px; font-weight: 700; color: var(--offwhite); background: var(--surface-2); border: 1px solid var(--border); transition: all 0.18s var(--ease); }
+        .nav-link:hover { background: var(--surface-3); border-color: var(--border-strong); transform: translateY(-1px); }
+        .nav-link.active { background: var(--milk); color: var(--bg); border-color: var(--milk); }
+        .live-pill { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; color: var(--milk); background: var(--beige-soft); border: 1px solid var(--border-strong); padding: 6px 12px; border-radius: 999px; animation: subtleBreath 3s infinite; }
+        .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--milk); }
+        .dot.online { background: var(--cartello-green); animation: pulseDot 1.8s infinite; }
+        .dot.offline { background: var(--danger); }
+
+        /* ===== LAYOUT ===== */
+        .calendar-layout { display: grid; grid-template-columns: 1fr 400px; gap: 20px; align-items: start; }
+        @media (max-width: 1100px) { .calendar-layout { grid-template-columns: 1fr; } }
+
+        .card { position: relative; background: linear-gradient(180deg, rgba(24, 24, 22, 0.94), rgba(14, 14, 13, 0.98)); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.48); }
+        .card::before { content: ""; position: absolute; top: 0; left: 16px; right: 16px; height: 1px; background: linear-gradient(90deg, transparent, rgba(247, 244, 235, 0.36), transparent); }
+        .card-title { margin: 0; font-size: 11.5px; font-weight: 850; text-transform: uppercase; letter-spacing: 1.1px; color: var(--beige); }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 8px; flex-wrap: wrap; }
+
+        .btn { background: var(--surface-2); color: var(--offwhite); border: 1px solid var(--border); border-radius: 9px; padding: 8px 13px; font-size: 12.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.18s var(--ease); }
+        .btn:hover { background: var(--surface-3); border-color: var(--border-strong); transform: translateY(-1px); }
+        .btn:active { transform: translateY(0) scale(0.98); }
+        .btn-milk { background: var(--milk); color: var(--bg); border-color: var(--milk); font-weight: 800; }
+        .btn-milk:hover { background: var(--offwhite); border-color: var(--offwhite); }
+        .btn-beige { background: var(--beige-soft); color: var(--milk); border-color: var(--border-strong); }
+        .btn-beige:hover { background: var(--surface-3); border-color: var(--milk); }
+        .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: rgba(224, 122, 122, 0.32); }
+        .btn-danger:hover { background: rgba(224, 122, 122, 0.22); border-color: var(--danger); }
+        .btn-icon { width: 36px; height: 36px; padding: 0; border-radius: 9px; font-size: 16px; }
+
+        /* ===== CALENDAR ===== */
+        .cal-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+        .cal-title { font-size: 22px; font-weight: 900; color: var(--milk); letter-spacing: -0.4px; text-transform: capitalize; }
+        .cal-title span { color: var(--beige); font-weight: 700; }
+        .cal-nav { display: flex; gap: 6px; align-items: center; }
+
+        .cal-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 6px; }
+        .cal-weekday { text-align: center; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); padding: 6px 0; }
+
+        .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+        .cal-day {
+            position: relative;
+            min-height: 92px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 6px 7px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            transition: all 0.16s var(--ease);
+            overflow: hidden;
+        }
+        .cal-day:hover { border-color: var(--border-strong); background: var(--surface-3); transform: translateY(-1px); }
+        .cal-day.other-month { opacity: 0.35; }
+        .cal-day.today { border-color: var(--milk); box-shadow: 0 0 0 2px rgba(247, 244, 235, 0.12); }
+        .cal-day.selected { background: linear-gradient(145deg, rgba(247, 244, 235, 0.14), rgba(24, 24, 22, 0.96)); border-color: var(--milk); }
+        .cal-day.has-expired { border-color: rgba(224, 122, 122, 0.55); }
+        .cal-day.has-expiring { border-color: rgba(230, 184, 92, 0.55); }
+
+        .cal-day-num { font-size: 13px; font-weight: 850; color: var(--milk); }
+        .cal-day.other-month .cal-day-num { color: var(--muted); }
+        .cal-day-dots { display: flex; gap: 3px; flex-wrap: wrap; margin-top: auto; }
+        .cal-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+        .cal-dot.assoc { background: var(--beige); }
+        .cal-dot.cartello-1 { background: var(--cartello-green); }
+        .cal-dot.cartello-2 { background: var(--cartello-red); }
+        .cal-dot.event { background: var(--milk); }
+        .cal-dot.expired { background: var(--danger); animation: pulseDot 1.6s infinite; }
+
+        .cal-day-events { display: flex; flex-direction: column; gap: 2px; margin-top: 3px; max-height: 44px; overflow: hidden; }
+        .cal-chip {
+            font-size: 9.5px; font-weight: 700;
+            padding: 2px 5px; border-radius: 4px;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            line-height: 1.2;
+        }
+        .cal-chip.assoc { background: var(--beige-soft); color: var(--beige); border: 1px solid rgba(207, 196, 173, 0.4); }
+        .cal-chip.cartello-1 { background: var(--cartello-green-soft); color: var(--cartello-green); border: 1px solid rgba(88, 196, 131, 0.4); }
+        .cal-chip.cartello-2 { background: var(--cartello-red-soft); color: var(--cartello-red); border: 1px solid rgba(224, 108, 108, 0.4); }
+        .cal-chip.event { background: rgba(247, 244, 235, 0.16); color: var(--milk); border: 1px solid rgba(247, 244, 235, 0.3); }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar { display: flex; flex-direction: column; gap: 18px; }
+        .day-title { font-size: 17px; font-weight: 850; color: var(--milk); margin: 0 0 4px; text-transform: capitalize; }
+        .day-sub { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+
+        .day-event-list { display: flex; flex-direction: column; gap: 8px; max-height: 380px; overflow-y: auto; padding-right: 4px; }
+        .day-event-list::-webkit-scrollbar { width: 6px; }
+        .day-event-list::-webkit-scrollbar-thumb { background: var(--surface-3); border-radius: 999px; }
+
+        .day-event-item {
+            background: var(--surface-2); border: 1px solid var(--border);
+            border-radius: 10px; padding: 10px 12px;
+            display: flex; flex-direction: column; gap: 6px;
+            cursor: pointer;
+            transition: all 0.18s var(--ease);
+        }
+        .day-event-item:hover { border-color: var(--border-strong); transform: translateX(2px); }
+        .day-event-item.assoc { border-left: 3px solid var(--beige); }
+        .day-event-item.cartello-1 { border-left: 3px solid var(--cartello-green); }
+        .day-event-item.cartello-2 { border-left: 3px solid var(--cartello-red); }
+        .day-event-item.event { border-left: 3px solid var(--milk); }
+        .day-event-item.expired { border-color: rgba(224, 122, 122, 0.55); }
+        .day-event-item.expiring { border-color: rgba(230, 184, 92, 0.55); }
+
+        .dei-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+        .dei-title { font-size: 13px; font-weight: 800; color: var(--milk); }
+        .dei-time { font-size: 11px; color: var(--beige); font-weight: 700; white-space: nowrap; }
+        .dei-sub { font-size: 11.5px; color: var(--muted); }
+        .dei-tag { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; padding: 2px 7px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); color: var(--offwhite); }
+        .dei-actions { display: flex; gap: 6px; margin-top: 4px; }
+        .dei-mini { padding: 4px 8px; font-size: 10.5px; border-radius: 6px; }
+
+        .empty-day { text-align: center; padding: 24px 16px; color: var(--muted); font-size: 12.5px; border: 1px dashed var(--border); border-radius: 10px; }
+
+        /* ===== FORM ===== */
+        .form-grid { display: flex; flex-direction: column; gap: 10px; }
+        .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        label.lbl { display: block; font-size: 10.5px; font-weight: 800; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+        input[type="text"], input[type="date"], input[type="time"], textarea, select {
+            width: 100%; background: var(--surface-2); border: 1px solid var(--border);
+            color: var(--milk); border-radius: 9px; padding: 9px 11px;
+            font-size: 13px; outline: none; font-family: inherit;
+            transition: border-color 0.18s var(--ease), box-shadow 0.18s var(--ease);
+        }
+        input:focus, textarea:focus, select:focus { border-color: var(--milk); box-shadow: 0 0 0 3px rgba(247, 244, 235, 0.12); }
+        textarea { resize: vertical; min-height: 50px; }
+
+        /* ===== LEGEND ===== */
+        .legend { display: flex; flex-direction: column; gap: 8px; }
+        .legend-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--offwhite); }
+        .legend-swatch { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+        .toast { position: fixed; bottom: 22px; right: 22px; background: var(--surface-3); border: 1px solid var(--milk); color: var(--milk); padding: 11px 16px; border-radius: 11px; font-size: 13px; font-weight: 600; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55); opacity: 0; transform: translateY(12px); transition: all 0.22s var(--ease); pointer-events: none; z-index: 1200; }
+        .toast.show { opacity: 1; transform: translateY(0); }
+
+        .modal-backdrop { position: fixed; inset: 0; background: rgba(4, 4, 4, 0.78); backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; padding: 18px; z-index: 1000; }
+        .modal-backdrop.open { display: flex; }
+        .modal-box { width: 100%; max-width: 460px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 22px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7); animation: riseIn 0.22s var(--ease); }
+    </style>
+</head>
+<body>
+    <div class="ambient-sweep"></div>
+    <div class="container">
+
+        <header class="topbar">
+            <div class="brand">
+                <div class="crest">M</div>
+                <div>
+                    <h1>Madrazo // Calendario</h1>
+                    <p>Scadenze carichi &amp; eventi personali — sincronizzato con Firebase</p>
+                </div>
+            </div>
+            <div class="top-actions">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="calcolatore.html" class="nav-link">Calcolatore</a>
+                <a href="carichi-associazioni.html" class="nav-link">Database Carichi</a>
+                <a href="calendario.html" class="nav-link active">Calendario</a>
+                <span class="live-pill"><span class="dot" id="statusDot"></span> <span id="statusText">Connessione...</span></span>
+            </div>
+        </header>
+
+        <div class="calendar-layout">
+            <!-- CALENDARIO -->
+            <section class="card">
+                <div class="cal-toolbar">
+                    <div class="cal-title" id="calTitle">—</div>
+                    <div class="cal-nav">
+                        <button class="btn btn-icon" onclick="changeMonth(-1)" title="Mese precedente">‹</button>
+                        <button class="btn" onclick="goToToday()">Oggi</button>
+                        <button class="btn btn-icon" onclick="changeMonth(1)" title="Mese successivo">›</button>
+                    </div>
+                </div>
+                <div class="cal-weekdays">
+                    <div class="cal-weekday">Lun</div>
+                    <div class="cal-weekday">Mar</div>
+                    <div class="cal-weekday">Mer</div>
+                    <div class="cal-weekday">Gio</div>
+                    <div class="cal-weekday">Ven</div>
+                    <div class="cal-weekday">Sab</div>
+                    <div class="cal-weekday">Dom</div>
+                </div>
+                <div class="cal-grid" id="calGrid"></div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; flex-wrap:wrap; gap:8px;">
+                    <div class="legend">
+                        <div class="legend-row"><span class="legend-swatch" style="background:var(--beige)"></span> Scadenza Associazione</div>
+                        <div class="legend-row"><span class="legend-swatch" style="background:var(--cartello-green)"></span> Scadenza Cartello 1 (Verde)</div>
+                        <div class="legend-row"><span class="legend-swatch" style="background:var(--cartello-red)"></span> Scadenza Cartello 2 (Rosso)</div>
+                        <div class="legend-row"><span class="legend-swatch" style="background:var(--milk)"></span> Evento personale</div>
+                    </div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button class="btn btn-beige" onclick="exportCalendar()">Esporta JSON</button>
+                        <button class="btn" onclick="document.getElementById('importCalFile').click()">Importa JSON</button>
+                        <input type="file" id="importCalFile" accept=".json" style="display:none" onchange="importCalendar(event)">
+                    </div>
+                </div>
+            </section>
+
+            <!-- SIDEBAR -->
+            <aside class="sidebar">
+                <section class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Dettaglio Giorno</h2>
+                        <span id="dayBadge" style="font-size:11px; color:var(--muted);"></span>
+                    </div>
+                    <h3 class="day-title" id="dayTitle">—</h3>
+                    <div class="day-sub" id="daySub">Seleziona un giorno dal calendario</div>
+                    <div class="day-event-list" id="dayEventList">
+                        <div class="empty-day">Nessun evento</div>
+                    </div>
+                </section>
+
+                <section class="card">
+                    <div class="card-header">
+                        <h2 class="card-title" id="eventFormTitle">Nuovo Evento</h2>
+                        <button class="btn" id="eventCancelBtn" onclick="resetEventForm()" style="display:none; padding:5px 9px; font-size:11px;">Annulla</button>
+                    </div>
+                    <form class="form-grid" onsubmit="handleSaveEvent(event)">
+                        <div>
+                            <label class="lbl" for="eventTitle">Titolo</label>
+                            <input type="text" id="eventTitle" placeholder="Es. Riunione Groove" required maxlength="80">
+                        </div>
+                        <div class="row-2">
+                            <div>
+                                <label class="lbl" for="eventDate">Data</label>
+                                <input type="date" id="eventDate" required>
+                            </div>
+                            <div>
+                                <label class="lbl" for="eventTime">Ora (opz.)</label>
+                                <input type="time" id="eventTime">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="lbl" for="eventCategory">Categoria</label>
+                            <select id="eventCategory">
+                                <option value="riunione">Riunione</option>
+                                <option value="incontro">Incontro</option>
+                                <option value="attivita">Attività</option>
+                                <option value="scadenza">Scadenza personale</option>
+                                <option value="altro">Altro</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="lbl" for="eventNotes">Note (opz.)</label>
+                            <textarea id="eventNotes" placeholder="Dettagli, link, persone coinvolte..." maxlength="500"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-milk" id="eventSubmitBtn" style="padding:11px 16px; font-size:13px;">
+                            Aggiungi Evento
+                        </button>
+                    </form>
+                </section>
+
+                <section class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Eventi in Programma</h2>
+                        <span id="upcomingCount" style="font-size:11px; color:var(--muted);"></span>
+                    </div>
+                    <div class="day-event-list" id="upcomingList" style="max-height:240px;">
+                        <div class="empty-day">Nessun evento futuro</div>
+                    </div>
+                </section>
+            </aside>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <!-- ============ FIREBASE SDK ============ -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+    <script>
+        // ===== FIREBASE INIT =====
+        firebase.initializeApp({
+            databaseURL: "https://madrazopanel-default-rtdb.europe-west1.firebasedatabase.app"
+        });
+        const db = firebase.database();
+
+        const assocRef = db.ref('assocLoads');
+        const cartelloRef = db.ref('cartelloLoads');
+        const eventsRef = db.ref('calendarEvents');
+
+        // ===== STATO =====
+        let assocLoads = [];
+        let cartelloLoads = [];
+        let calendarEvents = [];
+
+        let currentView = new Date(); // primo giorno del mese visualizzato
+        let selectedDateISO = toISODate(new Date());
+        let editingEventId = null;
+
+        // ===== UTILS =====
+        function toast(msg) {
+            const el = document.getElementById("toast");
+            el.textContent = msg;
+            el.classList.add("show");
+            clearTimeout(el._t);
+            el._t = setTimeout(() => el.classList.remove("show"), 2200);
+        }
+
+        function toISODate(d) {
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, "0");
+            const dd = String(d.getDate()).padStart(2, "0");
+            return `${y}-${m}-${dd}`;
+        }
+
+        function parseISO(iso) {
+            if (!iso) return null;
+            const [y, m, d] = iso.split("-").map(Number);
+            return new Date(y, m - 1, d);
+        }
+
+        function normalizeDateISO(rawDate) {
+            if (!rawDate || typeof rawDate !== "string") return "";
+            const trimmed = rawDate.trim();
+            if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
+            const match = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(trimmed);
+            if (match) return `${match[3]}-${match[2].padStart(2, "0")}-${match[1].padStart(2, "0")}`;
+            return "";
+        }
+
+        function normalizeCartello(val) {
+            if (!val) return "Cartello 1";
+            return val.toString().includes("2") ? "Cartello 2" : "Cartello 1";
+        }
+
+        function formatNumberIT(n) {
+            return Number.isInteger(n) ? n.toString() : n.toString().replace(".", ",");
+        }
+
+        function formatDateIT(iso) {
+            const d = parseISO(iso);
+            if (!d) return "—";
+            return d.toLocaleDateString("it-IT", { day: "2-digit", month: "long", year: "numeric" });
+        }
+
+        function formatDateShort(iso) {
+            const d = parseISO(iso);
+            if (!d) return "—";
+            return d.toLocaleDateString("it-IT", { day: "2-digit", month: "short" });
+        }
+
+        function monthName(date) {
+            return date.toLocaleDateString("it-IT", { month: "long", year: "numeric" });
+        }
+
+        function getTodayStartMs() {
+            const n = new Date();
+            return new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime();
+        }
+
+        function getDeadlineEval(iso, isTaken) {
+            if (isTaken) return { state: "none" };
+            const d = parseISO(iso);
+            if (!d) return { state: "none" };
+            const diff = Math.round((d.getTime() - getTodayStartMs()) / 86400000);
+            if (diff < 0) return { state: "expired", diff };
+            if (diff <= 2) return { state: "expiring", diff };
+            return { state: "ok", diff };
+        }
+
+        // ===== CONNESSIONE STATUS =====
+        db.ref('.info/connected').on('value', snap => {
+            const online = snap.val() === true;
+            document.getElementById("statusDot").className = "dot " + (online ? "online" : "offline");
+            document.getElementById("statusText").textContent = online ? "Firebase Online" : "Offline";
+        });
+
+        // ===== LISTENER FIREBASE =====
+        assocRef.on('value', snap => {
+            const data = snap.val() || {};
+            assocLoads = Object.values(data).map(x => ({
+                ...x,
+                deadline: normalizeDateISO(x.deadline),
+                substance: x.substance || "Cannabis"
+            }));
+            renderCalendar();
+            renderSidebar();
+            renderUpcoming();
+        });
+
+        cartelloRef.on('value', snap => {
+            const data = snap.val() || {};
+            cartelloLoads = Object.values(data).map(x => ({
+                ...x,
+                cartello: normalizeCartello(x.cartello),
+                deadline: normalizeDateISO(x.deadline),
+                substance: x.substance || "Cannabis"
+            }));
+            renderCalendar();
+            renderSidebar();
+            renderUpcoming();
+        });
+
+        eventsRef.on('value', snap => {
+            const data = snap.val() || {};
+            calendarEvents = Object.values(data);
+            renderCalendar();
+            renderSidebar();
+            renderUpcoming();
+        });
+
+        // ===== RACCOLTA EVENTI PER GIORNO =====
+        function getEventsForDate(iso) {
+            const items = [];
+
+            assocLoads.forEach(l => {
+                if (normalizeDateISO(l.deadline) === iso) {
+                    items.push({
+                        type: "assoc",
+                        typeLabel: "Associazione",
+                        title: l.association || "Carico",
+                        subtitle: `${formatNumberIT(l.stacks || 0)} stack ${(l.substance || "").toLowerCase()}${l.prefix ? " " + l.prefix : ""}`,
+                        taken: !!l.taken,
+                        takenBy: l.takenBy || "",
+                        state: getDeadlineEval(iso, l.taken).state,
+                        raw: l
+                    });
+                }
+            });
+
+            cartelloLoads.forEach(l => {
+                if (normalizeDateISO(l.deadline) === iso) {
+                    const c = normalizeCartello(l.cartello);
+                    items.push({
+                        type: c === "Cartello 2" ? "cartello-2" : "cartello-1",
+                        typeLabel: c,
+                        title: c,
+                        subtitle: `${formatNumberIT(l.stacks || 0)} stack ${(l.substance || "").toLowerCase()}`,
+                        taken: !!l.taken,
+                        takenBy: l.takenBy || "",
+                        state: getDeadlineEval(iso, l.taken).state,
+                        raw: l
+                    });
+                }
+            });
+
+            calendarEvents.forEach(e => {
+                if (normalizeDateISO(e.date) === iso) {
+                    items.push({
+                        type: "event",
+                        typeLabel: (e.category || "evento").toUpperCase(),
+                        title: e.title || "Evento",
+                        subtitle: e.notes ? e.notes.slice(0, 80) + (e.notes.length > 80 ? "…" : "") : "",
+                        time: e.time || "",
+                        taken: false,
+                        state: "ok",
+                        raw: e
+                    });
+                }
+            });
+
+            // ordina: prima eventi con orario, poi tutto il resto
+            items.sort((a, b) => {
+                if (a.time && b.time) return a.time.localeCompare(b.time);
+                if (a.time) return -1;
+                if (b.time) return 1;
+                return 0;
+            });
+
+            return items;
+        }
+
+        // ===== RENDER CALENDARIO =====
+        function renderCalendar() {
+            const year = currentView.getFullYear();
+            const month = currentView.getMonth();
+
+            document.getElementById("calTitle").innerHTML = `${monthName(currentView)}`;
+
+            // primo giorno del mese (0 = domenica, 1 = lunedì...)
+            const firstDay = new Date(year, month, 1);
+            const firstWeekday = (firstDay.getDay() + 6) % 7; // 0 = lunedì
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const daysInPrevMonth = new Date(year, month, 0).getDate();
+
+            const todayISO = toISODate(new Date());
+            const grid = document.getElementById("calGrid");
+            grid.innerHTML = "";
+
+            // Celle del mese precedente
+            for (let i = firstWeekday - 1; i >= 0; i--) {
+                const d = new Date(year, month - 1, daysInPrevMonth - i);
+                grid.appendChild(buildDayCell(d, true));
+            }
+
+            // Celle del mese corrente
+            for (let d = 1; d <= daysInMonth; d++) {
+                const date = new Date(year, month, d);
+                grid.appendChild(buildDayCell(date, false));
+            }
+
+            // Celle del mese successivo (riempi fino a 42 celle per uniformità 6 righe)
+            const totalCells = grid.children.length;
+            const remaining = (7 - (totalCells % 7)) % 7;
+            for (let i = 1; i <= remaining; i++) {
+                const d = new Date(year, month + 1, i);
+                grid.appendChild(buildDayCell(d, true));
+            }
+        }
+
+        function buildDayCell(date, otherMonth) {
+            const iso = toISODate(date);
+            const todayISO = toISODate(new Date());
+            const cell = document.createElement("div");
+            cell.className = "cal-day";
+            if (otherMonth) cell.classList.add("other-month");
+            if (iso === todayISO) cell.classList.add("today");
+            if (iso === selectedDateISO) cell.classList.add("selected");
+
+            const events = getEventsForDate(iso);
+            const hasExpired = events.some(e => e.state === "expired");
+            const hasExpiring = events.some(e => e.state === "expiring");
+            if (hasExpired) cell.classList.add("has-expired");
+            else if (hasExpiring) cell.classList.add("has-expiring");
+
+            const dotsHtml = events.length > 0
+                ? `<div class="cal-day-dots">${events.slice(0, 6).map(e => `<span class="cal-dot ${e.type}${e.state === "expired" ? " expired" : ""}"></span>`).join("")}</div>`
+                : "";
+
+            const chipsHtml = events.length > 0
+                ? `<div class="cal-day-events">${events.slice(0, 2).map(e => `<div class="cal-chip ${e.type}">${e.title}</div>`).join("")}</div>`
+                : "";
+
+            cell.innerHTML = `<div class="cal-day-num">${date.getDate()}</div>${dotsHtml}${chipsHtml}`;
+            cell.onclick = () => {
+                selectedDateISO = iso;
+                renderCalendar();
+                renderSidebar();
+            };
+            return cell;
+        }
+
+        function changeMonth(delta) {
+            currentView.setMonth(currentView.getMonth() + delta);
+            renderCalendar();
+        }
+
+        function goToToday() {
+            currentView = new Date();
+            selectedDateISO = toISODate(new Date());
+            renderCalendar();
+            renderSidebar();
+        }
+
+        // ===== RENDER SIDEBAR =====
+        function renderSidebar() {
+            const events = getEventsForDate(selectedDateISO);
+            const dateObj = parseISO(selectedDateISO);
+            const dayName = dateObj ? dateObj.toLocaleDateString("it-IT", { weekday: "long" }) : "";
+            document.getElementById("dayTitle").textContent = dateObj ? dateObj.toLocaleDateString("it-IT", { day: "2-digit", month: "long", year: "numeric" }) : "—";
+            document.getElementById("daySub").textContent = dayName ? dayName.charAt(0).toUpperCase() + dayName.slice(1) : "";
+            document.getElementById("dayBadge").textContent = `${events.length} event${events.length === 1 ? "o" : "i"}`;
+
+            const list = document.getElementById("dayEventList");
+            if (events.length === 0) {
+                list.innerHTML = `<div class="empty-day">Nessun evento in questo giorno.<br>Puoi aggiungerne uno dal form qui sotto.</div>`;
+            } else {
+                list.innerHTML = events.map(e => {
+                    const isUserEvent = e.type === "event";
+                    return `
+                        <div class="day-event-item ${e.type} ${e.state === "expired" ? "expired" : e.state === "expiring" ? "expiring" : ""}">
+                            <div class="dei-top">
+                                <div>
+                                    <div class="dei-title">${escapeHtml(e.title)}</div>
+                                    ${e.subtitle ? `<div class="dei-sub">${escapeHtml(e.subtitle)}</div>` : ""}
+                                </div>
+                                ${e.time ? `<div class="dei-time">${e.time}</div>` : ""}
+                            </div>
+                            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                                <span class="dei-tag">${escapeHtml(e.typeLabel)}${e.taken ? " • ✅" : ""}${e.state === "expired" ? " • SCADUTO" : e.state === "expiring" ? " • IN SCADENZA" : ""}</span>
+                                ${isUserEvent ? `<div class="dei-actions">
+                                    <button class="btn dei-mini" onclick="startEditEvent('${e.raw.id}')">Modifica</button>
+                                    <button class="btn btn-danger dei-mini" onclick="deleteEvent('${e.raw.id}')">×</button>
+                                </div>` : ""}
+                            </div>
+                        </div>`;
+                }).join("");
+            }
+
+            // Precompila data form con selectedDateISO
+            document.getElementById("eventDate").value = selectedDateISO;
+        }
+
+        function renderUpcoming() {
+            const todayISO = toISODate(new Date());
+            const todayMs = parseISO(todayISO).getTime();
+
+            const all = [];
+            assocLoads.forEach(l => {
+                if (l.taken || !l.deadline) return;
+                const ms = parseISO(l.deadline)?.getTime() || 0;
+                if (ms >= todayMs) all.push({ date: l.deadline, type: "assoc", typeLabel: "Associazione", title: l.association, subtitle: `${formatNumberIT(l.stacks)} stack` });
+            });
+            cartelloLoads.forEach(l => {
+                if (l.taken || !l.deadline) return;
+                const ms = parseISO(l.deadline)?.getTime() || 0;
+                if (ms >= todayMs) all.push({ date: l.deadline, type: normalizeCartello(l.cartello) === "Cartello 2" ? "cartello-2" : "cartello-1", typeLabel: l.cartello, title: l.cartello, subtitle: `${formatNumberIT(l.stacks)} stack` });
+            });
+            calendarEvents.forEach(e => {
+                if (!e.date) return;
+                const ms = parseISO(e.date)?.getTime() || 0;
+                if (ms >= todayMs) all.push({ date: e.date, type: "event", typeLabel: (e.category || "evento").toUpperCase(), title: e.title, subtitle: e.time ? e.time : "" });
+            });
+
+            all.sort((a, b) => a.date.localeCompare(b.date));
+            const list = document.getElementById("upcomingList");
+            document.getElementById("upcomingCount").textContent = `${all.length} in arrivo`;
+
+            if (all.length === 0) {
+                list.innerHTML = `<div class="empty-day">Nessun evento futuro</div>`;
+                return;
+            }
+            list.innerHTML = all.slice(0, 20).map(e => `
+                <div class="day-event-item ${e.type}" onclick="jumpToDate('${e.date}')">
+                    <div class="dei-top">
+                        <div>
+                            <div class="dei-title">${escapeHtml(e.title)}</div>
+                            ${e.subtitle ? `<div class="dei-sub">${escapeHtml(e.subtitle)}</div>` : ""}
+                        </div>
+                        <div class="dei-time">${formatDateShort(e.date)}</div>
+                    </div>
+                    <span class="dei-tag">${escapeHtml(e.typeLabel)}</span>
+                </div>`).join("");
+        }
+
+        function jumpToDate(iso) {
+            selectedDateISO = iso;
+            const d = parseISO(iso);
+            if (d) currentView = new Date(d.getFullYear(), d.getMonth(), 1);
+            renderCalendar();
+            renderSidebar();
+        }
+
+        // ===== FORM EVENTI =====
+        function handleSaveEvent(e) {
+            e.preventDefault();
+            const title = document.getElementById("eventTitle").value.trim();
+            const date = document.getElementById("eventDate").value;
+            const time = document.getElementById("eventTime").value;
+            const category = document.getElementById("eventCategory").value;
+            const notes = document.getElementById("eventNotes").value.trim();
+
+            if (!title || !date) { toast("Titolo e data sono obbligatori"); return; }
+
+            if (editingEventId) {
+                const ev = calendarEvents.find(x => x.id === editingEventId);
+                if (ev) {
+                    ev.title = title; ev.date = date; ev.time = time;
+                    ev.category = category; ev.notes = notes;
+                }
+                toast(`Evento "${title}" aggiornato`);
+            } else {
+                calendarEvents.push({
+                    id: "ev_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+                    title, date, time, category, notes,
+                    createdAt: Date.now()
+                });
+                toast(`Evento "${title}" aggiunto`);
+            }
+
+            eventsRef.set(calendarEvents).catch(err => {
+                console.error("Firebase save event:", err);
+                toast("Errore salvataggio su Firebase");
+            });
+
+            resetEventForm();
+            selectedDateISO = date;
+            const d = parseISO(date);
+            if (d) currentView = new Date(d.getFullYear(), d.getMonth(), 1);
+            renderCalendar();
+            renderSidebar();
+            renderUpcoming();
+        }
+
+        function startEditEvent(id) {
+            const ev = calendarEvents.find(x => x.id === id);
+            if (!ev) return;
+            editingEventId = id;
+            document.getElementById("eventFormTitle").textContent = "Modifica Evento";
+            document.getElementById("eventCancelBtn").style.display = "inline-flex";
+            document.getElementById("eventSubmitBtn").textContent = "Aggiorna Evento";
+            document.getElementById("eventTitle").value = ev.title || "";
+            document.getElementById("eventDate").value = normalizeDateISO(ev.date);
+            document.getElementById("eventTime").value = ev.time || "";
+            document.getElementById("eventCategory").value = ev.category || "riunione";
+            document.getElementById("eventNotes").value = ev.notes || "";
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function resetEventForm() {
+            editingEventId = null;
+            document.getElementById("eventFormTitle").textContent = "Nuovo Evento";
+            document.getElementById("eventCancelBtn").style.display = "none";
+            document.getElementById("eventSubmitBtn").textContent = "Aggiungi Evento";
+            document.getElementById("eventTitle").value = "";
+            document.getElementById("eventDate").value = selectedDateISO;
+            document.getElementById("eventTime").value = "";
+            document.getElementById("eventCategory").value = "riunione";
+            document.getElementById("eventNotes").value = "";
+        }
+
+        function deleteEvent(id) {
+            if (!confirm("Eliminare questo evento?")) return;
+            calendarEvents = calendarEvents.filter(x => x.id !== id);
+            eventsRef.set(calendarEvents).catch(err => {
+                console.error("Firebase delete event:", err);
+                toast("Errore eliminazione");
+            });
+            if (editingEventId === id) resetEventForm();
+            renderCalendar();
+            renderSidebar();
+            renderUpcoming();
+            toast("Evento eliminato");
+        }
+
+        // ===== EXPORT / IMPORT =====
+        function exportCalendar() {
+            const data = {
+                calendarEvents,
+                exportedAt: new Date().toISOString()
+            };
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `madrazo-calendario-${toISODate(new Date())}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            toast("Calendario esportato");
+        }
+
+        function importCalendar(ev) {
+            const file = ev.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const data = JSON.parse(reader.result);
+                    if (!data.calendarEvents || !Array.isArray(data.calendarEvents)) throw new Error();
+                    // merge: aggiungi solo eventi con id non esistente
+                    const existingIds = new Set(calendarEvents.map(e => e.id));
+                    const nuovi = data.calendarEvents.filter(e => !existingIds.has(e.id));
+                    calendarEvents = [...calendarEvents, ...nuovi];
+                    eventsRef.set(calendarEvents).catch(err => {
+                        console.error("Firebase import:", err);
+                        toast("Errore importazione");
+                    });
+                    renderCalendar();
+                    renderSidebar();
+                    renderUpcoming();
+                    toast(`Importati ${nuovi.length} eventi`);
+                } catch {
+                    toast("File JSON non valido");
+                }
+            };
+            reader.readAsText(file);
+            ev.target.value = "";
+        }
+
+        // ===== UTILS HTML =====
+        function escapeHtml(str) {
+            if (str == null) return "";
+            return String(str).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+        }
+
+        // ===== INIT =====
+        resetEventForm();
+        renderCalendar();
+        renderSidebar();
+        renderUpcoming();
+    </script>
+</body>
+</html>

@@ -97,7 +97,6 @@
         .dot.online { background: var(--cartello-green); animation: pulseDot 1.8s infinite; }
         .dot.offline { background: var(--danger); }
 
-        /* ===== HERO ===== */
         .hero {
             position: relative;
             background: linear-gradient(180deg, rgba(24, 24, 22, 0.94), rgba(14, 14, 13, 0.98));
@@ -126,7 +125,6 @@
             font-size: 14px; line-height: 1.6; color: var(--muted);
         }
 
-        /* ===== KPI ===== */
         .kpi-strip {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -156,7 +154,6 @@
         }
         .kpi-sub { margin-top: 4px; font-size: 11.5px; color: var(--beige); }
 
-        /* ===== SEZIONI / LINK CARD ===== */
         .section-title {
             font-size: 12px; font-weight: 850; text-transform: uppercase;
             letter-spacing: 1.1px; color: var(--beige);
@@ -212,7 +209,6 @@
         .nav-arrow { font-size: 16px; color: var(--beige); transition: transform 0.2s var(--ease); }
         .nav-card:hover .nav-arrow { transform: translateX(4px); }
 
-        /* ===== STATUS PANEL ===== */
         .status-panel {
             position: relative;
             background: linear-gradient(180deg, rgba(24, 24, 22, 0.94), rgba(14, 14, 13, 0.98));
@@ -239,7 +235,6 @@
         .status-val.warn { color: var(--warn); }
         .status-val.bad { color: var(--danger); }
 
-        /* ===== FOOTER ===== */
         .footer {
             text-align: center; padding: 20px 0 0;
             border-top: 1px solid var(--border);
@@ -257,7 +252,6 @@
     <div class="ambient-sweep"></div>
     <div class="container">
 
-        <!-- HEADER -->
         <header class="topbar">
             <div class="brand">
                 <div class="crest">M</div>
@@ -270,6 +264,7 @@
                 <a href="index.html" class="nav-link active">Home</a>
                 <a href="calcolatore.html" class="nav-link">Calcolatore Arsenale</a>
                 <a href="carichi-associazioni.html" class="nav-link">Database Carichi</a>
+                <a href="calendario.html" class="nav-link">Calendario</a>
                 <span class="status-badge" id="statusBadge">
                     <span class="dot" id="statusDot"></span>
                     <span id="statusText">Connessione...</span>
@@ -277,14 +272,12 @@
             </div>
         </header>
 
-        <!-- HERO -->
         <section class="hero">
             <div class="hero-eyebrow">Benvenuto nel pannello</div>
             <h2>Gestisci il tuo <span>arsenale</span> e i <span>carichi</span> in un unico posto.</h2>
             <p>Calcola le combinazioni di armi in base al budget scambio, tieni traccia dei carichi per associazioni e cartelli, con scadenze reali e alert automatici. Tutti i dati sono sincronizzati su Firebase in tempo reale.</p>
         </section>
 
-        <!-- KPI LIVE -->
         <section class="kpi-strip">
             <div class="kpi-card">
                 <div class="kpi-label">Preset Arsenale</div>
@@ -308,7 +301,6 @@
             </div>
         </section>
 
-        <!-- NAV CARDS -->
         <h2 class="section-title">Strumenti</h2>
         <div class="nav-grid">
             <a href="calcolatore.html" class="nav-card">
@@ -333,9 +325,19 @@
                     <span class="nav-arrow">→</span>
                 </div>
             </a>
+            <a href="calendario.html" class="nav-card">
+                <div>
+                    <div class="nav-icon">📅</div>
+                    <h3>Calendario</h3>
+                    <p>Visualizza le scadenze dei carichi e aggiungi eventi personali: riunioni, incontri, attività. Tutto sincronizzato con Firebase.</p>
+                </div>
+                <div class="nav-card-foot">
+                    <span>Apri calendario</span>
+                    <span class="nav-arrow">→</span>
+                </div>
+            </a>
         </div>
 
-        <!-- STATUS PANEL -->
         <h2 class="section-title">Stato Sistema</h2>
         <section class="status-panel">
             <div class="status-row">
@@ -352,41 +354,34 @@
             </div>
             <div class="status-row">
                 <span class="status-key">Versione pannello</span>
-                <span class="status-val">v1.0 — Firebase Sync</span>
+                <span class="status-val">v1.1 — Calendario</span>
             </div>
         </section>
 
-        <!-- FOOTER -->
         <footer class="footer">
             <strong>MADRAZO</strong> // Control Panel — Sincronizzazione live via Firebase
         </footer>
     </div>
 
-    <!-- ============ FIREBASE SDK ============ -->
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 
     <script>
-        // ===== FIREBASE INIT =====
         firebase.initializeApp({
             databaseURL: "https://madrazopanel-default-rtdb.europe-west1.firebasedatabase.app"
         });
         const db = firebase.database();
 
-        // Riferimenti
         const presetsRef = db.ref('presets');
         const assocRef = db.ref('assocLoads');
         const cartelloRef = db.ref('cartelloLoads');
+        const eventsRef = db.ref('calendarEvents');
 
-        // Stato UI
         let lastUpdate = null;
-        let firebaseOk = false;
 
-        // ===== STATO CONNESSIONE =====
         const connectedRef = db.ref('.info/connected');
         connectedRef.on('value', snap => {
             const online = snap.val() === true;
-            firebaseOk = online;
             updateStatusBadge(online);
             updateSysFirebase(online);
         });
@@ -409,8 +404,6 @@
             document.getElementById("sysLastUpdate").textContent = lastUpdate.toLocaleString("it-IT");
         }
 
-        // ===== KPI LIVE =====
-        // Presets
         presetsRef.on('value', snap => {
             const data = snap.val() || {};
             const keys = Object.keys(data);
@@ -422,11 +415,8 @@
                 document.getElementById("kpiPresetsSub").textContent = `${totalItems} articoli totali nelle liste`;
             }
             touchLastUpdate();
-        }, err => {
-            console.error("Presets listener error:", err);
-        });
+        }, err => console.error("Presets listener error:", err));
 
-        // Associazioni
         assocRef.on('value', snap => {
             const data = snap.val() || {};
             const arr = Object.values(data);
@@ -437,11 +427,8 @@
             document.getElementById("kpiAssocSub").textContent = `${taken} presi • ${pending} da prendere`;
             updateStacksKPI();
             touchLastUpdate();
-        }, err => {
-            console.error("Assoc listener error:", err);
-        });
+        }, err => console.error("Assoc listener error:", err));
 
-        // Cartelli
         cartelloRef.on('value', snap => {
             const data = snap.val() || {};
             const arr = Object.values(data);
@@ -452,11 +439,29 @@
             document.getElementById("kpiCartelloSub").textContent = `${c1} Verde • ${c2} Rosso`;
             updateStacksKPI();
             touchLastUpdate();
-        }, err => {
-            console.error("Cartello listener error:", err);
+        }, err => console.error("Cartello listener error:", err));
+
+        // KPI Calendario (mostrato come sotto-riga della card Preset)
+        eventsRef.on('value', snap => {
+            const arr = Object.values(snap.val() || {});
+            const todayISO = toISODate(new Date());
+            const future = arr.filter(e => e.date && e.date >= todayISO).length;
+            // Aggiorna il sub del preset con info calendario
+            const sub = document.getElementById("kpiPresetsSub");
+            if (sub && !sub.textContent.includes("eventi")) {
+                const presetTotal = sub.textContent;
+                sub.textContent = `${presetTotal} • ${future} eventi futuri`;
+            }
+            touchLastUpdate();
         });
 
-        // Volume stack totale (assoc + cartelli)
+        function toISODate(d) {
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, "0");
+            const dd = String(d.getDate()).padStart(2, "0");
+            return `${y}-${m}-${dd}`;
+        }
+
         let stacksAssoc = 0;
         let stacksCartello = 0;
 

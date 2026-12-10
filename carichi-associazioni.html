@@ -144,6 +144,7 @@
                 <a href="index.html" class="nav-link">Home</a>
                 <a href="calcolatore.html" class="nav-link">Calcolatore Arsenale</a>
                 <a href="carichi-associazioni.html" class="nav-link active">Database Carichi</a>
+                <a href="calendario.html" class="nav-link">Calendario</a>
                 <span class="live-pill"><span class="dot"></span> Database Live</span>
             </div>
         </header>
@@ -347,7 +348,6 @@
 
     <div class="toast" id="toast"></div>
 
-    <!-- ============ FIREBASE SDK ============ -->
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 
@@ -357,7 +357,6 @@
         const SUBSTANCES = ["Marijuana", "Cannabis", "Joint"];
         const CARTELLI = ["Cartello 1", "Cartello 2"];
 
-        // ===== FIREBASE INIT =====
         firebase.initializeApp({
             databaseURL: "https://madrazopanel-default-rtdb.europe-west1.firebasedatabase.app"
         });
@@ -365,7 +364,6 @@
         const assocRef = db.ref('assocLoads');
         const cartelloRef = db.ref('cartelloLoads');
 
-        // ===== DATI DEFAULT =====
         const DEFAULT_ASSOC_LOADS = [
             { id: "load_groove_1", association: "Groove", stacks: 40, prefix: "min.", substance: "Cannabis", deadline: "2026-12-10", taken: false, takenBy: "", createdAt: 1733700001000 },
             { id: "load_groove_2", association: "Groove", stacks: 12.5, prefix: "", substance: "Cannabis", deadline: "2026-12-02", taken: true, takenBy: "Yokomomo_", createdAt: 1733700002000 }
@@ -411,19 +409,16 @@
             const found = SUBSTANCES.find(s => s.toLowerCase() === sub.trim().toLowerCase());
             return found || "Cannabis";
         }
-
         function normalizeCartello(val) {
             if (!val) return "Cartello 1";
             if (val.toString().includes("2")) return "Cartello 2";
             return "Cartello 1";
         }
-
         function getCartelloMeta(cartelloName) {
             const norm = normalizeCartello(cartelloName);
             if (norm === "Cartello 2") return { name: "Cartello 2", colorLabel: "Rosso", colorClass: "red" };
             return { name: "Cartello 1", colorLabel: "Verde", colorClass: "green" };
         }
-
         function normalizeDateISO(rawDate) {
             if (!rawDate || typeof rawDate !== "string") return "";
             const trimmed = rawDate.trim();
@@ -432,23 +427,19 @@
             if (match) return `${match[3]}-${match[2].padStart(2, "0")}-${match[1].padStart(2, "0")}`;
             return "";
         }
-
         function formatDateIT(isoDate) {
             const iso = normalizeDateISO(isoDate);
             if (!iso) return "Data non valida";
             const [y, m, d] = iso.split("-");
             return `${d}/${m}/${y}`;
         }
-
         function formatNumberIT(n) {
             return Number.isInteger(n) ? n.toString() : n.toString().replace(".", ",");
         }
-
         function getTodayStartMs() {
             const now = new Date();
             return new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
         }
-
         function getDeadlineEvaluation(isoDate, isTaken) {
             if (isTaken) return { state: "none", label: "", diffDays: null };
             const iso = normalizeDateISO(isoDate);
@@ -466,7 +457,6 @@
             return { state: "ok", label: `Ancora tempo: ${diffDays} giorni`, diffDays };
         }
 
-        // ===== FIREBASE SYNC =====
         assocRef.on('value', snapshot => {
             const data = snapshot.val();
             if (!data) {
@@ -491,10 +481,7 @@
             }));
             updateAssocKPIs();
             renderAssocLoads();
-        }, err => {
-            console.error("Firebase assoc error:", err);
-            toast("Errore connessione Firebase");
-        });
+        }, err => { console.error("Firebase assoc error:", err); toast("Errore connessione Firebase"); });
 
         cartelloRef.on('value', snapshot => {
             const data = snapshot.val();
@@ -522,25 +509,15 @@
             }));
             updateCartelloKPIs();
             renderCartelloLoads();
-        }, err => {
-            console.error("Firebase cartello error:", err);
-        });
+        }, err => { console.error("Firebase cartello error:", err); });
 
         function saveAssocToStorage() {
-            assocRef.set(assocLoads).catch(err => {
-                console.error("Firebase save assoc:", err);
-                toast("Errore salvataggio su Firebase");
-            });
+            assocRef.set(assocLoads).catch(err => { console.error("Firebase save assoc:", err); toast("Errore salvataggio su Firebase"); });
         }
-
         function saveCartelloToStorage() {
-            cartelloRef.set(cartelloLoads).catch(err => {
-                console.error("Firebase save cartello:", err);
-                toast("Errore salvataggio su Firebase");
-            });
+            cartelloRef.set(cartelloLoads).catch(err => { console.error("Firebase save cartello:", err); toast("Errore salvataggio su Firebase"); });
         }
 
-        // ==================== ASSOCIAZIONI ====================
         function calculateAssocPricing(stacks) {
             const s = Math.max(0, parseFloat(stacks) || 0);
             const grams = s * 64;
@@ -549,7 +526,6 @@
             else if (s > 80) rate = 10.5;
             return { stacks: s, grams, rate, value: Math.floor(grams * rate) };
         }
-
         function updateAssocLiveCalc() {
             const stacks = parseFloat(document.getElementById("inpAssocStacks").value) || 0;
             const p = calculateAssocPricing(stacks);
@@ -557,7 +533,6 @@
             document.getElementById("calcAssocRate").textContent = formatNumberIT(p.rate) + "$/g";
             document.getElementById("calcAssocValue").textContent = p.value.toLocaleString("it-IT") + "$";
         }
-
         function updateAssocDeadlinePreview() {
             const taken = document.getElementById("chkAssocTaken").checked;
             const iso = document.getElementById("inpAssocDeadline").value;
@@ -569,20 +544,17 @@
             box.className = "time-alert-banner " + (ev.state === "expired" ? "time-expired" : ev.state === "expiring" ? "time-warn" : "time-ok");
             box.innerHTML = `<span>${ev.label}</span><span>${formatDateIT(iso)}</span>`;
         }
-
         function toggleAssocTakenCheckbox() {
             const chk = document.getElementById("chkAssocTaken");
             chk.checked = !chk.checked;
             onAssocTakenChange();
         }
-
         function onAssocTakenChange() {
             const taken = document.getElementById("chkAssocTaken").checked;
             document.getElementById("assocTakenByWrap").style.display = taken ? "block" : "none";
             if (taken) document.getElementById("inpAssocTakenBy").focus();
             updateAssocDeadlinePreview();
         }
-
         function handleSaveAssocLoad(e) {
             e.preventDefault();
             const association = document.getElementById("inpAssoc").value.trim();
@@ -593,7 +565,6 @@
             const taken = document.getElementById("chkAssocTaken").checked;
             const takenBy = taken ? document.getElementById("inpAssocTakenBy").value.trim() : "";
             if (!association || !deadline) { toast("Seleziona una data valida"); return; }
-
             if (editingAssocId) {
                 assocLoads = assocLoads.map(item => item.id === editingAssocId ? { ...item, association, stacks, prefix, substance, deadline, taken, takenBy } : item);
                 toast(`Carico di ${association} aggiornato`);
@@ -605,7 +576,6 @@
             resetAssocForm();
             renderAssocAll();
         }
-
         function startEditAssocLoad(id) {
             const item = assocLoads.find(x => x.id === id);
             if (!item) return;
@@ -625,7 +595,6 @@
             updateAssocDeadlinePreview();
             window.scrollTo({ top: 0, behavior: "smooth" });
         }
-
         function resetAssocForm() {
             editingAssocId = null;
             document.getElementById("assocFormTitle").textContent = "Nuovo Carico Associazione";
@@ -642,7 +611,6 @@
             updateAssocLiveCalc();
             updateAssocDeadlinePreview();
         }
-
         function deleteAssocLoad(id) {
             assocLoads = assocLoads.filter(x => x.id !== id);
             if (editingAssocId === id) resetAssocForm();
@@ -650,19 +618,16 @@
             renderAssocAll();
             toast("Carico eliminato");
         }
-
         function setAssocStatusFilter(filter) {
             currentAssocStatusFilter = filter;
             document.querySelectorAll("#assocStatusFilters .pill").forEach(btn => btn.classList.toggle("active", btn.dataset.filter === filter));
             renderAssocLoads();
         }
-
         function setAssocSubstanceFilter(sub) {
             currentAssocSubstanceFilter = sub;
             document.querySelectorAll("#assocSubstanceFilters .pill").forEach(btn => btn.classList.toggle("active", btn.dataset.sub === sub));
             renderAssocLoads();
         }
-
         function getFilteredAssocLoads() {
             const q = document.getElementById("searchAssoc").value.trim().toLowerCase();
             const sort = document.getElementById("sortAssoc").value;
@@ -682,7 +647,6 @@
             });
             return filtered;
         }
-
         function formatAssocDiscordBlock(item) {
             const icon = item.taken ? "✅" : "❔";
             const subLower = normalizeSubstance(item.substance).toLowerCase();
@@ -696,19 +660,16 @@
             lines.push("#caricodroga");
             return lines.join("\n");
         }
-
         function copySingleAssocDiscord(id) {
             const item = assocLoads.find(x => x.id === id);
             if (!item) return;
             navigator.clipboard.writeText(formatAssocDiscordBlock(item)).then(() => toast(`Formato Discord copiato (${item.association})`));
         }
-
         function copyFilteredAssocDiscord() {
             const list = getFilteredAssocLoads();
             if (list.length === 0) { toast("Nessun carico da copiare"); return; }
             navigator.clipboard.writeText(list.map(formatAssocDiscordBlock).join("\n-----------------\n")).then(() => toast(`Copiati ${list.length} carichi associazioni`));
         }
-
         function updateAssocKPIs() {
             const totalCount = assocLoads.length;
             const takenCount = assocLoads.filter(x => x.taken).length;
@@ -727,7 +688,6 @@
             const uniqueAssoc = [...new Set(assocLoads.map(x => x.association))];
             document.getElementById("assocSuggestions").innerHTML = uniqueAssoc.map(a => `<option value="${a}">`).join("");
         }
-
         function renderAssocLoads() {
             const container = document.getElementById("assocLoadsContainer");
             const list = getFilteredAssocLoads();
@@ -781,19 +741,16 @@
                 container.appendChild(card);
             });
         }
-
         function renderAssocAll() {
             updateAssocKPIs();
             renderAssocLoads();
         }
 
-        // ==================== CARTELLO ====================
         function calculateCartelloPricing(stacks, price) {
             const s = Math.max(0, parseFloat(stacks) || 0);
             const pr = Math.max(0, parseFloat(price) || 0);
             return { stacks: s, price: pr, grams: s * 64, value: Math.floor(s * 64 * pr) };
         }
-
         function updateCartelloLiveCalc() {
             const stacks = parseFloat(document.getElementById("inpCartelloStacks").value) || 0;
             const price = parseFloat(document.getElementById("inpCartelloPrice").value) || 0;
@@ -802,7 +759,6 @@
             document.getElementById("calcCartelloRate").textContent = formatNumberIT(p.price) + "$/g";
             document.getElementById("calcCartelloValue").textContent = p.value.toLocaleString("it-IT") + "$";
         }
-
         function updateCartelloDeadlinePreview() {
             const taken = document.getElementById("chkCartelloTaken").checked;
             const iso = document.getElementById("inpCartelloDeadline").value;
@@ -814,20 +770,17 @@
             box.className = "time-alert-banner " + (ev.state === "expired" ? "time-expired" : ev.state === "expiring" ? "time-warn" : "time-ok");
             box.innerHTML = `<span>${ev.label}</span><span>${formatDateIT(iso)}</span>`;
         }
-
         function toggleCartelloTakenCheckbox() {
             const chk = document.getElementById("chkCartelloTaken");
             chk.checked = !chk.checked;
             onCartelloTakenChange();
         }
-
         function onCartelloTakenChange() {
             const taken = document.getElementById("chkCartelloTaken").checked;
             document.getElementById("cartelloTakenByWrap").style.display = taken ? "block" : "none";
             if (taken) document.getElementById("inpCartelloTakenBy").focus();
             updateCartelloDeadlinePreview();
         }
-
         function handleSaveCartelloLoad(e) {
             e.preventDefault();
             const cartello = normalizeCartello(document.getElementById("inpCartello").value);
@@ -838,7 +791,6 @@
             const taken = document.getElementById("chkCartelloTaken").checked;
             const takenBy = taken ? document.getElementById("inpCartelloTakenBy").value.trim() : "";
             if (!deadline) { toast("Seleziona una data valida"); return; }
-
             if (editingCartelloId) {
                 cartelloLoads = cartelloLoads.map(item => item.id === editingCartelloId ? { ...item, cartello, stacks, price, substance, deadline, taken, takenBy } : item);
                 toast(`Carico ${cartello} aggiornato`);
@@ -850,7 +802,6 @@
             resetCartelloForm();
             renderCartelloAll();
         }
-
         function startEditCartelloLoad(id) {
             const item = cartelloLoads.find(x => x.id === id);
             if (!item) return;
@@ -870,7 +821,6 @@
             updateCartelloDeadlinePreview();
             window.scrollTo({ top: 0, behavior: "smooth" });
         }
-
         function resetCartelloForm() {
             editingCartelloId = null;
             document.getElementById("cartelloFormTitle").textContent = "Nuovo Carico Cartello";
@@ -887,7 +837,6 @@
             updateCartelloLiveCalc();
             updateCartelloDeadlinePreview();
         }
-
         function deleteCartelloLoad(id) {
             cartelloLoads = cartelloLoads.filter(x => x.id !== id);
             if (editingCartelloId === id) resetCartelloForm();
@@ -895,19 +844,16 @@
             renderCartelloAll();
             toast("Carico cartello eliminato");
         }
-
         function setCartelloGroupFilter(group) {
             currentCartelloGroupFilter = group;
             document.querySelectorAll("#cartelloGroupFilters .pill").forEach(btn => btn.classList.toggle("active", btn.dataset.cartello === group));
             renderCartelloLoads();
         }
-
         function setCartelloStatusFilter(status) {
             currentCartelloStatusFilter = status;
             document.querySelectorAll("#cartelloStatusFilters .pill").forEach(btn => btn.classList.toggle("active", btn.dataset.cstatus === status));
             renderCartelloLoads();
         }
-
         function getFilteredCartelloLoads() {
             const q = document.getElementById("searchCartello").value.trim().toLowerCase();
             const sort = document.getElementById("sortCartello").value;
@@ -932,7 +878,6 @@
             });
             return filtered;
         }
-
         function formatCartelloDiscordBlock(item) {
             const meta = getCartelloMeta(item.cartello);
             const icon = item.taken ? "✅" : "❔";
@@ -947,19 +892,16 @@
             lines.push("#caricodroga");
             return lines.join("\n");
         }
-
         function copySingleCartelloDiscord(id) {
             const item = cartelloLoads.find(x => x.id === id);
             if (!item) return;
             navigator.clipboard.writeText(formatCartelloDiscordBlock(item)).then(() => toast(`Formato Discord copiato (${item.cartello})`));
         }
-
         function copyFilteredCartelloDiscord() {
             const list = getFilteredCartelloLoads();
             if (list.length === 0) { toast("Nessun carico da copiare"); return; }
             navigator.clipboard.writeText(list.map(formatCartelloDiscordBlock).join("\n-----------------\n")).then(() => toast(`Copiati ${list.length} carichi cartello`));
         }
-
         function updateCartelloKPIs() {
             const totalCount = cartelloLoads.length;
             const takenCount = cartelloLoads.filter(x => x.taken).length;
@@ -979,7 +921,6 @@
             document.getElementById("kpiCartelloValue").textContent = `${totalValue.toLocaleString("it-IT")}$`;
             document.getElementById("kpiCartelloPending").textContent = `${pendingCount} da prendere • ${takenCount} presi`;
         }
-
         function renderCartelloLoads() {
             const container = document.getElementById("cartelloLoadsContainer");
             const list = getFilteredCartelloLoads();
@@ -1034,13 +975,11 @@
                 container.appendChild(card);
             });
         }
-
         function renderCartelloAll() {
             updateCartelloKPIs();
             renderCartelloLoads();
         }
 
-        // ==================== MODALE RITIRO ====================
         function openToggleModal(type, id) {
             pendingModalTarget = { type, id };
             let item, desc;
@@ -1077,12 +1016,10 @@
             document.getElementById("nickModal").classList.add("open");
             setTimeout(() => document.getElementById("modalNickInput").focus(), 100);
         }
-
         function closeNickModal() {
             document.getElementById("nickModal").classList.remove("open");
             pendingModalTarget = null;
         }
-
         function confirmNickModal() {
             if (!pendingModalTarget) return;
             const nick = document.getElementById("modalNickInput").value.trim();
@@ -1090,8 +1027,7 @@
             if (type === "assoc") {
                 const item = assocLoads.find(x => x.id === id);
                 if (item) {
-                    item.taken = true;
-                    item.takenBy = nick;
+                    item.taken = true; item.takenBy = nick;
                     saveAssocToStorage();
                     renderAssocAll();
                     toast(`Carico ${item.association} segnato come preso`);
@@ -1099,8 +1035,7 @@
             } else {
                 const item = cartelloLoads.find(x => x.id === id);
                 if (item) {
-                    item.taken = true;
-                    item.takenBy = nick;
+                    item.taken = true; item.takenBy = nick;
                     saveCartelloToStorage();
                     renderCartelloAll();
                     toast(`Carico ${item.cartello} segnato come preso`);
@@ -1109,7 +1044,6 @@
             closeNickModal();
         }
 
-        // ==================== EXPORT / IMPORT ====================
         function exportAllData() {
             const data = { assocLoads, cartelloLoads, exportedAt: new Date().toISOString() };
             const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
@@ -1121,7 +1055,6 @@
             URL.revokeObjectURL(url);
             toast("Dati esportati");
         }
-
         function importAllData(ev) {
             const file = ev.target.files[0];
             if (!file) return;
@@ -1156,7 +1089,6 @@
             ev.target.value = "";
         }
 
-        // ===== INIT =====
         renderAssocAll();
         renderCartelloAll();
         resetAssocForm();
