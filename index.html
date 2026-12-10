@@ -462,22 +462,27 @@
             return `${y}-${m}-${dd}`;
         }
 
+        // ===== KPI VOLUME STACK (solo associazioni) =====
         let stacksAssoc = 0;
-
+        
         assocRef.on('value', snap => {
             const arr = Object.values(snap.val() || {});
             stacksAssoc = arr.reduce((acc, x) => acc + (parseFloat(x.stacks) || 0), 0);
             updateStacksKPI();
         });
         
-        // Rimosso il listener su cartelloRef per gli stack:
-        // i cartelli non contribuiscono più al volume totale
-
         function updateStacksKPI() {
-            const total = stacksAssoc + stacksCartello;
+            const total = stacksAssoc;
             const grams = total * 64;
-            document.getElementById("kpiStacks").textContent = total.toLocaleString("it-IT", { maximumFractionDigits: 1 });
-            document.getElementById("kpiStacksSub").textContent = `${grams.toLocaleString("it-IT")} g totali (1 stack = 64g)`;
+            const elVal = document.getElementById("kpiStacks");
+            const elSub = document.getElementById("kpiStacksSub");
+            
+            if (elVal) {
+                elVal.textContent = total.toLocaleString("it-IT", { maximumFractionDigits: 1 });
+            }
+            if (elSub) {
+                elSub.textContent = `${grams.toLocaleString("it-IT")} g totali (1 stack = 64g) — solo associazioni`;
+            }
         }
     </script>
 </body>
