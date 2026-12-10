@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MADRAZO // Hub Operativo</title>
+    <title>MADRAZO // Control Panel</title>
     <style>
         :root {
             --bg: #080808;
@@ -13,464 +13,471 @@
             --milk: #f7f4eb;
             --offwhite: #e5dfd1;
             --beige: #cfc4ad;
-            --beige-soft: rgba(207, 196, 173, 0.12);
+            --beige-soft: rgba(207, 196, 173, 0.13);
             --muted: #9a9386;
             --border: rgba(229, 223, 209, 0.14);
             --border-strong: rgba(247, 244, 235, 0.34);
-            --ok: #d6cbb5;
-            --radius: 16px;
+            --danger: #e07a7a;
+            --warn: #e6b85c;
+            --cartello-green: #58c483;
+            --cartello-red: #e06c6c;
+            --radius: 15px;
             --ease: cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        * {
-            box-sizing: border-box;
-            caret-color: transparent;
-        }
+        * { box-sizing: border-box; }
 
         body {
             margin: 0;
-            padding: 28px 20px 80px;
+            padding: 24px 18px 80px;
             font-family: Inter, 'Segoe UI', system-ui, -apple-system, sans-serif;
             background:
                 radial-gradient(950px 480px at 85% -8%, rgba(247, 244, 235, 0.08), transparent 60%),
                 radial-gradient(760px 440px at 12% -5%, rgba(207, 196, 173, 0.09), transparent 58%),
-                repeating-linear-gradient(
-                    0deg,
-                    rgba(247, 244, 235, 0.012) 0px,
-                    rgba(247, 244, 235, 0.012) 1px,
-                    transparent 1px,
-                    transparent 4px
-                ),
+                repeating-linear-gradient(0deg, rgba(247, 244, 235, 0.012) 0px, rgba(247, 244, 235, 0.012) 1px, transparent 1px, transparent 4px),
                 var(--bg);
             color: var(--milk);
             -webkit-font-smoothing: antialiased;
             user-select: none;
             overflow-x: hidden;
+            min-height: 100vh;
         }
 
         .ambient-sweep {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 0;
+            position: fixed; inset: 0; pointer-events: none; z-index: 0;
             background: linear-gradient(115deg, transparent 35%, rgba(247, 244, 235, 0.025) 50%, transparent 65%);
             background-size: 240% 240%;
             animation: sweep 12s ease-in-out infinite;
         }
-
-        @keyframes sweep {
-            0%, 100% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-        }
-
-        @keyframes riseIn {
-            from { opacity: 0; transform: translateY(16px) scale(0.99); }
-            to { opacity: 1; transform: translateY(0) scale(1); }
-        }
-
-        @keyframes subtleBreath {
-            0%, 100% { box-shadow: 0 0 0 0 rgba(247, 244, 235, 0.25); }
-            50% { box-shadow: 0 0 0 7px rgba(247, 244, 235, 0); }
-        }
+        @keyframes sweep { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+        @keyframes riseIn { from { opacity: 0; transform: translateY(14px) scale(0.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        @keyframes subtleBreath { 0%, 100% { box-shadow: 0 0 0 0 rgba(247, 244, 235, 0.25); } 50% { box-shadow: 0 0 0 7px rgba(247, 244, 235, 0); } }
+        @keyframes pulseDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
 
         .container {
-            position: relative;
-            z-index: 1;
-            max-width: 1120px;
-            margin: 0 auto;
-            animation: riseIn 0.6s var(--ease);
+            position: relative; z-index: 1;
+            max-width: 1240px; margin: 0 auto;
+            animation: riseIn 0.55s var(--ease);
         }
 
-        /* Header */
         .topbar {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 16px;
-            padding-bottom: 20px;
-            margin-bottom: 28px;
+            display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+            gap: 16px; padding-bottom: 18px; margin-bottom: 26px;
             border-bottom: 1px solid var(--border);
         }
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-        }
-
+        .brand { display: flex; align-items: center; gap: 13px; }
         .crest {
-            width: 48px;
-            height: 48px;
-            border-radius: 13px;
+            width: 44px; height: 44px; border-radius: 12px;
             background: linear-gradient(145deg, rgba(247, 244, 235, 0.16), rgba(207, 196, 173, 0.06));
             border: 1px solid var(--border-strong);
-            display: grid;
-            place-items: center;
-            font-weight: 900;
-            font-size: 17px;
-            letter-spacing: 1px;
-            color: var(--milk);
-            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+            display: grid; place-items: center;
+            font-weight: 900; font-size: 16px; color: var(--milk);
         }
+        .brand h1 { margin: 0; font-size: 21px; font-weight: 900; letter-spacing: 0.8px; text-transform: uppercase; }
+        .brand p { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
 
-        .brand h1 {
-            margin: 0;
-            font-size: 24px;
-            font-weight: 900;
-            letter-spacing: 1.5px;
-            text-transform: uppercase;
-            color: var(--milk);
-        }
-
-        .brand p {
-            margin: 3px 0 0;
-            font-size: 12.5px;
-            color: var(--muted);
-        }
-
-        .nav-pills {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-            align-items: center;
-        }
-
+        .top-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
         .nav-link {
-            text-decoration: none;
-            padding: 9px 15px;
-            border-radius: 10px;
-            font-size: 12.5px;
-            font-weight: 700;
-            color: var(--offwhite);
-            background: var(--surface-2);
-            border: 1px solid var(--border);
-            transition: all 0.2s var(--ease);
+            text-decoration: none; padding: 8px 13px; border-radius: 9px;
+            font-size: 12.5px; font-weight: 700; color: var(--offwhite);
+            background: var(--surface-2); border: 1px solid var(--border);
+            transition: all 0.18s var(--ease);
         }
+        .nav-link:hover { background: var(--surface-3); border-color: var(--border-strong); transform: translateY(-1px); }
+        .nav-link.active { background: var(--milk); color: var(--bg); border-color: var(--milk); }
 
-        .nav-link:hover {
-            background: var(--surface-3);
-            border-color: var(--border-strong);
-            transform: translateY(-1px);
+        .status-badge {
+            display: inline-flex; align-items: center; gap: 7px;
+            font-size: 12px; font-weight: 700; color: var(--milk);
+            background: var(--beige-soft); border: 1px solid var(--border-strong);
+            padding: 6px 12px; border-radius: 999px;
+            animation: subtleBreath 3s infinite;
         }
+        .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--milk); }
+        .dot.online { background: var(--cartello-green); animation: pulseDot 1.8s infinite; }
+        .dot.offline { background: var(--danger); }
 
-        .nav-link.active {
-            background: var(--milk);
-            color: var(--bg);
-            border-color: var(--milk);
-        }
-
-        /* Hero */
+        /* ===== HERO ===== */
         .hero {
             position: relative;
-            background: linear-gradient(170deg, rgba(24, 24, 22, 0.95), rgba(14, 14, 13, 0.98));
+            background: linear-gradient(180deg, rgba(24, 24, 22, 0.94), rgba(14, 14, 13, 0.98));
             border: 1px solid var(--border);
             border-radius: var(--radius);
-            padding: 28px;
-            margin-bottom: 24px;
-            box-shadow: 0 22px 48px rgba(0, 0, 0, 0.52);
+            padding: 34px 32px;
+            margin-bottom: 22px;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.48);
             overflow: hidden;
         }
-
         .hero::before {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: 22px;
-            right: 22px;
-            height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(247, 244, 235, 0.45), transparent);
+            content: ""; position: absolute; top: 0; left: 24px; right: 24px; height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(247, 244, 235, 0.36), transparent);
         }
-
-        .hero-tag {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 11px;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 1.2px;
-            color: var(--beige);
-            background: var(--beige-soft);
-            border: 1px solid var(--border);
-            padding: 5px 11px;
-            border-radius: 999px;
-            animation: subtleBreath 3.2s infinite;
+        .hero-eyebrow {
+            font-size: 11.5px; font-weight: 850; text-transform: uppercase;
+            letter-spacing: 1.5px; color: var(--beige); margin-bottom: 10px;
         }
-
         .hero h2 {
-            margin: 14px 0 8px;
-            font-size: 28px;
-            font-weight: 900;
-            letter-spacing: -0.4px;
-            color: var(--milk);
+            margin: 0 0 10px; font-size: 34px; font-weight: 900;
+            letter-spacing: -0.8px; color: var(--milk); line-height: 1.1;
         }
-
+        .hero h2 span { color: var(--beige); }
         .hero p {
-            margin: 0;
-            max-width: 700px;
-            font-size: 14px;
-            line-height: 1.55;
-            color: var(--muted);
+            margin: 0; max-width: 640px;
+            font-size: 14px; line-height: 1.6; color: var(--muted);
         }
 
-        /* Module Cards */
-        .modules-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-            gap: 20px;
-            margin-bottom: 24px;
-        }
-
-        .module-card {
-            position: relative;
-            text-decoration: none;
-            color: inherit;
-            background: linear-gradient(175deg, rgba(24, 24, 22, 0.94), rgba(14, 14, 13, 0.98));
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 24px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            gap: 18px;
-            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
-            transition: transform 0.25s var(--ease), border-color 0.25s var(--ease), box-shadow 0.25s var(--ease);
-        }
-
-        .module-card::before {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: 18px;
-            right: 18px;
-            height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(247, 244, 235, 0.35), transparent);
-        }
-
-        .module-card:hover {
-            transform: translateY(-4px);
-            border-color: var(--border-strong);
-            box-shadow: 0 24px 52px rgba(0, 0, 0, 0.62);
-        }
-
-        .module-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .module-code {
-            font-size: 11px;
-            font-weight: 850;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: var(--beige);
-        }
-
-        .module-pill {
-            font-size: 11px;
-            font-weight: 700;
-            padding: 4px 10px;
-            border-radius: 999px;
-            background: var(--surface-3);
-            border: 1px solid var(--border);
-            color: var(--offwhite);
-        }
-
-        .module-title {
-            margin: 8px 0 6px;
-            font-size: 21px;
-            font-weight: 850;
-            color: var(--milk);
-        }
-
-        .module-desc {
-            margin: 0;
-            font-size: 13px;
-            line-height: 1.5;
-            color: var(--muted);
-        }
-
-        .module-foot {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding-top: 14px;
-            border-top: 1px solid rgba(255, 255, 255, 0.06);
-            font-size: 12.5px;
-            font-weight: 700;
-            color: var(--milk);
-        }
-
-        .enter-btn {
-            padding: 7px 14px;
-            border-radius: 9px;
-            background: var(--milk);
-            color: var(--bg);
-            font-weight: 800;
-            font-size: 12px;
-            transition: transform 0.18s var(--ease), background 0.18s var(--ease);
-        }
-
-        .module-card:hover .enter-btn {
-            background: var(--offwhite);
-            transform: translateX(2px);
-        }
-
-        /* Summary Strip */
-        .summary-bar {
+        /* ===== KPI ===== */
+        .kpi-strip {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
             gap: 14px;
+            margin-bottom: 26px;
         }
-
-        .sum-box {
-            background: var(--surface);
+        .kpi-card {
+            position: relative;
+            background: linear-gradient(180deg, rgba(24, 24, 22, 0.94), rgba(14, 14, 13, 0.98));
             border: 1px solid var(--border);
-            border-radius: 13px;
-            padding: 16px 18px;
+            border-radius: var(--radius);
+            padding: 18px 20px;
+            transition: transform 0.22s var(--ease), border-color 0.22s var(--ease);
         }
-
-        .sum-k {
-            font-size: 11px;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.9px;
-            color: var(--muted);
+        .kpi-card::before {
+            content: ""; position: absolute; top: 0; left: 16px; right: 16px; height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(247, 244, 235, 0.35), transparent);
         }
-
-        .sum-v {
-            margin-top: 6px;
-            font-size: 21px;
-            font-weight: 900;
-            color: var(--milk);
+        .kpi-card:hover { transform: translateY(-2px); border-color: var(--border-strong); }
+        .kpi-label {
+            font-size: 11px; font-weight: 800; text-transform: uppercase;
+            letter-spacing: 0.9px; color: var(--muted);
         }
+        .kpi-val {
+            margin-top: 6px; font-size: 26px; font-weight: 900;
+            color: var(--milk); letter-spacing: -0.4px;
+        }
+        .kpi-sub { margin-top: 4px; font-size: 11.5px; color: var(--beige); }
 
-        .sum-s {
-            margin-top: 3px;
-            font-size: 11.5px;
-            color: var(--beige);
+        /* ===== SEZIONI / LINK CARD ===== */
+        .section-title {
+            font-size: 12px; font-weight: 850; text-transform: uppercase;
+            letter-spacing: 1.1px; color: var(--beige);
+            margin: 0 0 14px;
+        }
+        .nav-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+            gap: 16px;
+            margin-bottom: 26px;
+        }
+        .nav-card {
+            position: relative;
+            display: flex; flex-direction: column; justify-content: space-between;
+            text-decoration: none; color: inherit;
+            background: linear-gradient(180deg, rgba(24, 24, 22, 0.95), rgba(13, 13, 12, 0.98));
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            transition: transform 0.24s var(--ease), border-color 0.24s var(--ease), box-shadow 0.24s var(--ease);
+            min-height: 200px;
+        }
+        .nav-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--border-strong);
+            box-shadow: 0 22px 46px rgba(0, 0, 0, 0.55);
+        }
+        .nav-card::before {
+            content: ""; position: absolute; top: 0; left: 20px; right: 20px; height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(247, 244, 235, 0.36), transparent);
+        }
+        .nav-icon {
+            width: 46px; height: 46px; border-radius: 12px;
+            background: var(--beige-soft);
+            border: 1px solid var(--border-strong);
+            display: grid; place-items: center;
+            font-size: 22px; font-weight: 900; color: var(--milk);
+            margin-bottom: 18px;
+        }
+        .nav-card h3 {
+            margin: 0 0 6px; font-size: 19px; font-weight: 850;
+            color: var(--milk); letter-spacing: -0.2px;
+        }
+        .nav-card p {
+            margin: 0; font-size: 13px; line-height: 1.55; color: var(--muted);
+        }
+        .nav-card-foot {
+            margin-top: 18px; padding-top: 14px;
+            border-top: 1px solid var(--border);
+            display: flex; justify-content: space-between; align-items: center;
+            font-size: 12.5px; font-weight: 700; color: var(--offwhite);
+        }
+        .nav-arrow { font-size: 16px; color: var(--beige); transition: transform 0.2s var(--ease); }
+        .nav-card:hover .nav-arrow { transform: translateX(4px); }
+
+        /* ===== STATUS PANEL ===== */
+        .status-panel {
+            position: relative;
+            background: linear-gradient(180deg, rgba(24, 24, 22, 0.94), rgba(14, 14, 13, 0.98));
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px 22px;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.48);
+            margin-bottom: 26px;
+        }
+        .status-panel::before {
+            content: ""; position: absolute; top: 0; left: 16px; right: 16px; height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(247, 244, 235, 0.36), transparent);
+        }
+        .status-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 13px;
+        }
+        .status-row:last-child { border-bottom: none; }
+        .status-key { color: var(--muted); }
+        .status-val { font-weight: 700; color: var(--offwhite); display: inline-flex; align-items: center; gap: 8px; }
+        .status-val.ok { color: var(--cartello-green); }
+        .status-val.warn { color: var(--warn); }
+        .status-val.bad { color: var(--danger); }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            text-align: center; padding: 20px 0 0;
+            border-top: 1px solid var(--border);
+            font-size: 12px; color: var(--muted); letter-spacing: 0.4px;
+        }
+        .footer strong { color: var(--beige); }
+
+        @media (max-width: 640px) {
+            .hero { padding: 26px 22px; }
+            .hero h2 { font-size: 26px; }
         }
     </style>
 </head>
 <body>
     <div class="ambient-sweep"></div>
     <div class="container">
+
+        <!-- HEADER -->
         <header class="topbar">
             <div class="brand">
                 <div class="crest">M</div>
                 <div>
-                    <h1>Madrazo</h1>
-                    <p>Sistema centrale gestione scambi, arsenale e carichi associazioni</p>
+                    <h1>Madrazo // Control Panel</h1>
+                    <p>Arsenale, scambi e database carichi — sincronizzato con Firebase</p>
                 </div>
             </div>
-            <nav class="nav-pills">
+            <div class="top-actions">
                 <a href="index.html" class="nav-link active">Home</a>
                 <a href="calcolatore.html" class="nav-link">Calcolatore Arsenale</a>
                 <a href="carichi-associazioni.html" class="nav-link">Database Carichi</a>
-            </nav>
+                <span class="status-badge" id="statusBadge">
+                    <span class="dot" id="statusDot"></span>
+                    <span id="statusText">Connessione...</span>
+                </span>
+            </div>
         </header>
 
+        <!-- HERO -->
         <section class="hero">
-            <span class="hero-tag">Famiglia Madrazo • Controllo Operativo</span>
-            <h2>Seleziona il modulo di lavoro</h2>
-            <p>Passa rapidamente tra il calcolo delle combinazioni d'arsenale sulle fasce di carico e il registro completo dei carichi delle associazioni (Marijuana, Cannabis, Joint) con scadenze e ritiri.</p>
+            <div class="hero-eyebrow">Benvenuto nel pannello</div>
+            <h2>Gestisci il tuo <span>arsenale</span> e i <span>carichi</span> in un unico posto.</h2>
+            <p>Calcola le combinazioni di armi in base al budget scambio, tieni traccia dei carichi per associazioni e cartelli, con scadenze reali e alert automatici. Tutti i dati sono sincronizzati su Firebase in tempo reale.</p>
         </section>
 
-        <section class="modules-grid">
-            <a href="calcolatore.html" class="module-card">
+        <!-- KPI LIVE -->
+        <section class="kpi-strip">
+            <div class="kpi-card">
+                <div class="kpi-label">Preset Arsenale</div>
+                <div class="kpi-val" id="kpiPresets">—</div>
+                <div class="kpi-sub" id="kpiPresetsSub">Caricamento...</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Carichi Associazioni</div>
+                <div class="kpi-val" id="kpiAssoc">—</div>
+                <div class="kpi-sub" id="kpiAssocSub">Caricamento...</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Carichi Cartello</div>
+                <div class="kpi-val" id="kpiCartello">—</div>
+                <div class="kpi-sub" id="kpiCartelloSub">Caricamento...</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Volume Totale Stack</div>
+                <div class="kpi-val" id="kpiStacks">—</div>
+                <div class="kpi-sub" id="kpiStacksSub">Caricamento...</div>
+            </div>
+        </section>
+
+        <!-- NAV CARDS -->
+        <h2 class="section-title">Strumenti</h2>
+        <div class="nav-grid">
+            <a href="calcolatore.html" class="nav-card">
                 <div>
-                    <div class="module-top">
-                        <span class="module-code">Modulo 01 • Scambi</span>
-                        <span class="module-pill">Opzione 1 • 2 • 3 • 4</span>
-                    </div>
-                    <h3 class="module-title">Calcolatore Arsenale & Scambi</h3>
-                    <p class="module-desc">Calcolo valore stack con fasce (≤80 = 10$/g, Over 80 = 10,5$/g, Over 140 = 11$/g), liste custom per fazione, vincoli Min/Max, randomizzazione ordinata e configurazione manuale.</p>
+                    <div class="nav-icon">⚔</div>
+                    <h3>Calcolatore Arsenale</h3>
+                    <p>Calcola le combinazioni di armi in base ai tuoi stack di scambio. Genera opzioni ottimizzate, randomizzate o personalizzate con vincoli Min/Max.</p>
                 </div>
-                <div class="module-foot">
-                    <span>Pronto all'uso</span>
-                    <span class="enter-btn">Apri Calcolatore →</span>
+                <div class="nav-card-foot">
+                    <span>Apri calcolatore</span>
+                    <span class="nav-arrow">→</span>
                 </div>
             </a>
-
-            <a href="carichi-associazioni.html" class="module-card">
+            <a href="carichi-associazioni.html" class="nav-card">
                 <div>
-                    <div class="module-top">
-                        <span class="module-code">Modulo 02 • Logistica</span>
-                        <span class="module-pill">[ ❔ ] / [ ✅ ]</span>
-                    </div>
-                    <h3 class="module-title">Database Carichi Associazioni</h3>
-                    <p class="module-desc">Gestione carichi per associazione, quantità di stack, sostanza (Marijuana, Cannabis, Joint), scadenza, nick Minecraft di chi ha preso il carico e copia formattata Discord.</p>
+                    <div class="nav-icon">📦</div>
+                    <h3>Database Carichi</h3>
+                    <p>Registra i carichi per associazioni e cartelli (Verde / Rosso). Tieni traccia di scadenze, stati di ritiro e nick Minecraft con alert automatici.</p>
                 </div>
-                <div class="module-foot">
-                    <span id="homeLoadsSummary">Sincronizzato in locale</span>
-                    <span class="enter-btn">Apri Carichi →</span>
+                <div class="nav-card-foot">
+                    <span>Apri database</span>
+                    <span class="nav-arrow">→</span>
                 </div>
             </a>
+        </div>
+
+        <!-- STATUS PANEL -->
+        <h2 class="section-title">Stato Sistema</h2>
+        <section class="status-panel">
+            <div class="status-row">
+                <span class="status-key">Firebase Realtime Database</span>
+                <span class="status-val" id="sysFirebase"><span class="dot offline"></span> Verifica...</span>
+            </div>
+            <div class="status-row">
+                <span class="status-key">Ultimo aggiornamento dati</span>
+                <span class="status-val" id="sysLastUpdate">—</span>
+            </div>
+            <div class="status-row">
+                <span class="status-key">Endpoint</span>
+                <span class="status-val" style="font-family: ui-monospace, monospace; font-size: 11.5px; color: var(--muted);">madrazopanel-default-rtdb.europe-west1.firebasedatabase.app</span>
+            </div>
+            <div class="status-row">
+                <span class="status-key">Versione pannello</span>
+                <span class="status-val">v1.0 — Firebase Sync</span>
+            </div>
         </section>
 
-        <section class="summary-bar">
-            <div class="sum-box">
-                <div class="sum-k">Carichi Totali Registrati</div>
-                <div class="sum-v" id="statLoadsCount">0</div>
-                <div class="sum-s" id="statLoadsSplit">0 presi • 0 in attesa</div>
-            </div>
-            <div class="sum-box">
-                <div class="sum-k">Stack Totali in Database</div>
-                <div class="sum-v" id="statStacksCount">0</div>
-                <div class="sum-s" id="statGramsCount">0 g complessivi</div>
-            </div>
-            <div class="sum-box">
-                <div class="sum-k">Valore Complessivo Carichi</div>
-                <div class="sum-v" id="statValueCount">0$</div>
-                <div class="sum-s">10$/g • 10,5$/g • 11$/g</div>
-            </div>
-        </section>
+        <!-- FOOTER -->
+        <footer class="footer">
+            <strong>MADRAZO</strong> // Control Panel — Sincronizzazione live via Firebase
+        </footer>
     </div>
 
+    <!-- ============ FIREBASE SDK ============ -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
     <script>
-        const LOADS_KEY = "rp_madrazo_loads_db_v1";
+        // ===== FIREBASE INIT =====
+        firebase.initializeApp({
+            databaseURL: "https://madrazopanel-default-rtdb.europe-west1.firebasedatabase.app"
+        });
+        const db = firebase.database();
 
-        function calcPricing(stacks) {
-            const s = Math.max(0, parseFloat(stacks) || 0);
-            const grams = s * 64;
-            let rate = 10;
-            if (s > 140) rate = 11;
-            else if (s > 80) rate = 10.5;
-            return { s, grams, rate, value: Math.floor(grams * rate) };
+        // Riferimenti
+        const presetsRef = db.ref('presets');
+        const assocRef = db.ref('assocLoads');
+        const cartelloRef = db.ref('cartelloLoads');
+
+        // Stato UI
+        let lastUpdate = null;
+        let firebaseOk = false;
+
+        // ===== STATO CONNESSIONE =====
+        const connectedRef = db.ref('.info/connected');
+        connectedRef.on('value', snap => {
+            const online = snap.val() === true;
+            firebaseOk = online;
+            updateStatusBadge(online);
+            updateSysFirebase(online);
+        });
+
+        function updateStatusBadge(online) {
+            const dot = document.getElementById("statusDot");
+            const text = document.getElementById("statusText");
+            dot.className = "dot " + (online ? "online" : "offline");
+            text.textContent = online ? "Firebase Online" : "Firebase Offline";
         }
 
-        function loadStats() {
-            try {
-                const raw = localStorage.getItem(LOADS_KEY);
-                const list = raw ? JSON.parse(raw) : [];
-                if (!Array.isArray(list)) return;
-
-                const total = list.length;
-                const taken = list.filter(x => x.taken).length;
-                const pending = total - taken;
-                let stacks = 0;
-                let value = 0;
-
-                list.forEach(item => {
-                    const p = calcPricing(item.stacks);
-                    stacks += p.s;
-                    value += p.value;
-                });
-
-                const sFmt = Number.isInteger(stacks) ? stacks.toString() : stacks.toString().replace(".", ",");
-                document.getElementById("statLoadsCount").textContent = total;
-                document.getElementById("statLoadsSplit").textContent = `${taken} presi • ${pending} in attesa`;
-                document.getElementById("statStacksCount").textContent = sFmt;
-                document.getElementById("statGramsCount").textContent = `${(stacks * 64).toLocaleString("it-IT")} g complessivi`;
-                document.getElementById("statValueCount").textContent = `${value.toLocaleString("it-IT")}$`;
-                document.getElementById("homeLoadsSummary").textContent = `${total} carichi attivi (${pending} in attesa)`;
-            } catch {}
+        function updateSysFirebase(online) {
+            const el = document.getElementById("sysFirebase");
+            el.className = "status-val " + (online ? "ok" : "bad");
+            el.innerHTML = `<span class="dot ${online ? "online" : "offline"}"></span> ${online ? "Connesso" : "Non connesso"}`;
         }
 
-        loadStats();
+        function touchLastUpdate() {
+            lastUpdate = new Date();
+            document.getElementById("sysLastUpdate").textContent = lastUpdate.toLocaleString("it-IT");
+        }
+
+        // ===== KPI LIVE =====
+        // Presets
+        presetsRef.on('value', snap => {
+            const data = snap.val() || {};
+            const keys = Object.keys(data);
+            document.getElementById("kpiPresets").textContent = keys.length;
+            if (keys.length === 0) {
+                document.getElementById("kpiPresetsSub").textContent = "Nessun preset salvato";
+            } else {
+                const totalItems = keys.reduce((acc, k) => acc + (Array.isArray(data[k]) ? data[k].length : 0), 0);
+                document.getElementById("kpiPresetsSub").textContent = `${totalItems} articoli totali nelle liste`;
+            }
+            touchLastUpdate();
+        }, err => {
+            console.error("Presets listener error:", err);
+        });
+
+        // Associazioni
+        assocRef.on('value', snap => {
+            const data = snap.val() || {};
+            const arr = Object.values(data);
+            const total = arr.length;
+            const taken = arr.filter(x => x.taken).length;
+            const pending = total - taken;
+            document.getElementById("kpiAssoc").textContent = total;
+            document.getElementById("kpiAssocSub").textContent = `${taken} presi • ${pending} da prendere`;
+            updateStacksKPI();
+            touchLastUpdate();
+        }, err => {
+            console.error("Assoc listener error:", err);
+        });
+
+        // Cartelli
+        cartelloRef.on('value', snap => {
+            const data = snap.val() || {};
+            const arr = Object.values(data);
+            const total = arr.length;
+            const c1 = arr.filter(x => (x.cartello || "").includes("2") === false).length;
+            const c2 = arr.filter(x => (x.cartello || "").includes("2") === true).length;
+            document.getElementById("kpiCartello").textContent = total;
+            document.getElementById("kpiCartelloSub").textContent = `${c1} Verde • ${c2} Rosso`;
+            updateStacksKPI();
+            touchLastUpdate();
+        }, err => {
+            console.error("Cartello listener error:", err);
+        });
+
+        // Volume stack totale (assoc + cartelli)
+        let stacksAssoc = 0;
+        let stacksCartello = 0;
+
+        assocRef.on('value', snap => {
+            const arr = Object.values(snap.val() || {});
+            stacksAssoc = arr.reduce((acc, x) => acc + (parseFloat(x.stacks) || 0), 0);
+            updateStacksKPI();
+        });
+
+        cartelloRef.on('value', snap => {
+            const arr = Object.values(snap.val() || {});
+            stacksCartello = arr.reduce((acc, x) => acc + (parseFloat(x.stacks) || 0), 0);
+            updateStacksKPI();
+        });
+
+        function updateStacksKPI() {
+            const total = stacksAssoc + stacksCartello;
+            const grams = total * 64;
+            document.getElementById("kpiStacks").textContent = total.toLocaleString("it-IT", { maximumFractionDigits: 1 });
+            document.getElementById("kpiStacksSub").textContent = `${grams.toLocaleString("it-IT")} g totali (1 stack = 64g)`;
+        }
     </script>
 </body>
 </html>
