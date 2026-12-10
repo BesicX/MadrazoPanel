@@ -647,32 +647,66 @@
         function renderUpcoming() {
             const todayISO = toISODate(new Date());
             const todayMs = parseISO(todayISO).getTime();
-
+        
             const all = [];
+            
+            // 1. Carichi Associazioni
             assocLoads.forEach(l => {
                 if (l.taken || !l.deadline) return;
                 const ms = parseISO(l.deadline)?.getTime() || 0;
-                if (ms >= todayMs) all.push({ date: l.deadline, type: "assoc", typeLabel: "Associazione", title: l.association, subtitle: `${formatNumberIT(l.stacks)} stack` });
+                if (ms >= todayMs) {
+                    all.push({ 
+                        date: l.deadline, 
+                        type: "assoc", 
+                        typeLabel: "Associazione", 
+                        title: l.association, 
+                        subtitle: `${formatNumberIT(l.stacks)} stack` 
+                    });
+                }
             });
+            
+            // 2. Carichi Cartello
             cartelloLoads.forEach(l => {
                 if (l.taken || !l.deadline) return;
                 const ms = parseISO(l.deadline)?.getTime() || 0;
-                if (ms >= todayMs) all.push({ date: l.deadline, type: normalizeCartello(l.cartello) === "Cartello 2" ? "cartello-2" : "cartello-1", typeLabel: l.cartello, title: l.cartello, subtitle: `${formatNumberIT(l.stacks)} stack` });
+                if (ms >= todayMs) {
+                    all.push({ 
+                        date: l.deadline, 
+                        type: normalizeCartello(l.cartello) === "Cartello 2" ? "cartello-2" : "cartello-1", 
+                        typeLabel: l.cartello, 
+                        title: l.cartello, 
+                        subtitle: `${formatNumberIT(l.stacks)} stack` 
+                    });
+                }
             });
+            
+            // 3. Eventi Custom (riunioni, ecc.)
             calendarEvents.forEach(e => {
                 if (!e.date) return;
                 const ms = parseISO(e.date)?.getTime() || 0;
-                if (ms >= todayMs) all.push({ date: e.date, type: "event", typeLabel: (e.category || "evento").toUpperCase(), title: e.title, subtitle: e.time ? e.time : "" });
+                if (ms >= todayMs) {
+                    all.push({ 
+                        date: e.date, 
+                        type: "event", 
+                        typeLabel: (e.category || "evento").toUpperCase(), 
+                        title: e.title, 
+                        subtitle: e.time ? e.time : "" 
+                    });
+                }
             });
-
+        
+            // Ordina per data
             all.sort((a, b) => a.date.localeCompare(b.date));
+            
             const list = document.getElementById("upcomingList");
             document.getElementById("upcomingCount").textContent = `${all.length} in arrivo`;
-
+        
             if (all.length === 0) {
                 list.innerHTML = `<div class="empty-day">Nessun evento futuro</div>`;
                 return;
             }
+            
+            // Mostra i prossimi 20
             list.innerHTML = all.slice(0, 20).map(e => `
                 <div class="day-event-item ${e.type}" onclick="jumpToDate('${e.date}')">
                     <div class="dei-top">
